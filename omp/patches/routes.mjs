@@ -42,6 +42,8 @@ export function runPatchRoutes(ctx) {
       "modes/controllers/selector-controller.ts",
       patches.patchRewindTmuxController,
     ],
+    ["ui/overlays/pickers/rewind-selector.tsx", patches.patchRewindTmuxFork],
+    ["ui/styles/pickers/rewind.ts", patches.patchRewindTmuxTermHint],
     ["session/agent-session.ts", patches.patchSessionForkFile],
     ["predict/client.ts", patches.patchPredictClientSuffix],
     [

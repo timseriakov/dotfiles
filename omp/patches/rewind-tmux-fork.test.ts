@@ -1,14 +1,14 @@
 import { expect, test } from "bun:test";
+import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
 import { createRewindTmuxForkPatches } from "./rewind-tmux-fork.mjs";
 import { SessionManager } from "../../../../.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src/session/session-manager.ts";
-import { RewindSelectorComponent } from "../../../../.bun/install/global/node_modules/@oh-my-pi/pi-tui/src/overlays/rewind-selector.ts";
+import { createTestTerminal } from "../../../../.bun/install/global/node_modules/@oh-my-pi/pi-tui/src/testing/terminal.ts";
 
 const packages = join(homedir(), ".bun/install/global/node_modules/@oh-my-pi");
 const agent = join(packages, "pi-coding-agent/src");
-const tui = join(packages, "pi-tui/src");
 
 function replaceOnce(
   content: string,
@@ -33,9 +33,16 @@ const patches = createRewindTmuxForkPatches({
     replaceOnce(content, anchor, anchor + text, label),
 });
 
-test("all four source patches are anchored and idempotent", async () => {
+test("all five source patches are anchored and idempotent", async () => {
   for (const [path, patch] of [
-    [join(tui, "overlays/rewind-selector.ts"), patches.patchRewindTmuxFork],
+    [
+      join(agent, "ui/overlays/pickers/rewind-selector.tsx"),
+      patches.patchRewindTmuxFork,
+    ],
+    [
+      join(agent, "ui/styles/pickers/rewind.ts"),
+      patches.patchRewindTmuxTermHint,
+    ],
     [join(agent, "session/session-manager.ts"), patches.patchSessionForkLeaf],
     [join(agent, "session/agent-session.ts"), patches.patchSessionForkFile],
     [
@@ -47,6 +54,27 @@ test("all four source patches are anchored and idempotent", async () => {
     expect(patch(once)).toBe(once);
     expect(() => patch("")).toThrow();
   }
+});
+
+test("fork pane relaunches this build at the session cwd without the parent session id", async () => {
+  const out = patches.patchRewindTmuxController(
+    await readFile(
+      join(agent, "modes/controllers/selector-controller.ts"),
+      "utf8",
+    ),
+  );
+  expect(out).toContain(
+    "onFork: entryId => void this.#forkRewindInTmux(entryId, done)",
+  );
+  expect(out).toContain('"-c", this.ctx.sessionManager.getCwd()');
+  expect(out).toContain(
+    '"env", "-u", "PI_SESSION_ID", ...resolveCliEntryCmd(), "--session", forkFile',
+  );
+  expect(out).toContain(
+    'import { resolveCliEntryCmd } from "../../subprocess/worker-client";',
+  );
+  expect(out).toContain("PI_CODING_AGENT_DIR=");
+  expect(out).not.toContain('"fish"');
 });
 
 const user = (text: string) => ({
@@ -111,57 +139,219 @@ test("independent fork ends at selection, copies artifacts, preserves source and
   }
 });
 
-test("Shift+Enter forks the outlined or filtered turn; ordinary Enter still rewinds", () => {
-  const entries = [
-    {
-      type: "message",
-      id: "first",
-      parentId: null,
-      timestamp: "2026-11-23T00:00:00Z",
-      message: user("first turn"),
-    },
-    {
-      type: "message",
-      id: "second",
-      parentId: "first",
-      timestamp: "2026-11-23T00:00:01Z",
-      message: user("second turn"),
-    },
-  ];
-  const forks: string[] = [];
-  const rewinds: string[] = [];
-  const selector = new RewindSelectorComponent(entries, {
-    ui: { terminal: { rows: 40 }, requestRender() {} },
-    cwd: tmpdir(),
-    requestRender() {},
-    onCancel() {},
-    onFork: (id: string) => forks.push(id),
-    onSelect: (id: string) => rewinds.push(id),
-  });
+test("rewind fork launches a ready child OMP at the chosen cut and closes the picker", async () => {
+  if (!Bun.which("tmux")) return;
+  const cwd = process.cwd();
+  const root = await mkdtemp(join(tmpdir(), "omp-rewind-e2e-"));
+  const socket = join(root, "tmux.sock");
+  const session = SessionManager.create(cwd, join(root, "sessions"));
+  const first = session.appendMessage(user("first turn"));
+  const second = session.appendMessage(user("second turn"));
+  const sourceFile = session.getSessionFile()!;
+  const sourceId = session.getSessionId();
+  await session.ensureOnDisk();
+  await session.flush();
+  await session.close();
+  const tmux = (...args: string[]) =>
+    execFileSync("tmux", ["-S", socket, ...args], { encoding: "utf8" });
   try {
-    selector.render(120);
-    expect(selector.targetCount).toBe(2);
-    for (const key of [
-      "\x1b[13;2u",
-      "\x1b[13;2~",
-      "\n",
-      "\x1b[106;5u",
-      "\x1b[27;5;106~",
-      "\x1b[10u",
-    ])
-      selector.handleInput(key);
-    expect(forks).toEqual(Array(6).fill("second"));
-    expect(rewinds).toEqual([]);
-    selector.handleInput("\r");
-    expect(rewinds).toEqual(["second"]);
-    selector.handleInput("f");
-    for (const char of "first") selector.handleInput(char);
-    selector.handleInput("\n");
-    expect(forks.at(-1)).toBe("first");
-    for (const char of "nomatch") selector.handleInput(char);
-    selector.handleInput("\n");
-    expect(forks).toHaveLength(7);
+    tmux(
+      "new-session",
+      "-d",
+      "-s",
+      "e2e",
+      "-x",
+      "160",
+      "-y",
+      "45",
+      "-c",
+      cwd,
+      "env",
+      `PI_CODING_AGENT_DIR=${join(homedir(), ".omp/agent")}`,
+      process.execPath,
+      join(packages, "pi-coding-agent/dist/cli.js"),
+      "--session",
+      sourceFile,
+    );
+    const parent = tmux("list-panes", "-F", "#{pane_id}")
+      .trim()
+      .split("\n")[0]!;
+    const capture = (pane = parent) =>
+      tmux("capture-pane", "-p", "-t", pane).replace(/\s+/g, " ");
+    const waitFor = async (
+      read: () => string | string[] | undefined,
+      what: string,
+    ) => {
+      const deadline = Date.now() + 45_000;
+      while (Date.now() < deadline) {
+        const value = read();
+        if (value) return value;
+        // A real OMP TUI paints on its own clock; polling is the only signal.
+        await Bun.sleep(200);
+      }
+      throw new Error(`timed out waiting for ${what}: ${capture()}`);
+    };
+    await waitFor(
+      () => (capture().includes("Welcome from Oh My Pi") ? "ready" : undefined),
+      "the parent OMP",
+    );
+    tmux("send-keys", "-t", parent, "-l", "/rewind");
+    tmux("send-keys", "-t", parent, "Enter");
+    await waitFor(
+      () => (capture().includes("fork in tmux") ? "picker" : undefined),
+      "the rewind picker",
+    );
+    // The outline starts on the latest turn; step to the first one.
+    tmux("send-keys", "-t", parent, "Up");
+    await waitFor(
+      () => (capture().includes("1/2") ? "first" : undefined),
+      "the first turn outlined",
+    );
+    tmux(
+      "send-keys",
+      "-t",
+      parent,
+      "-H",
+      "1b",
+      "5b",
+      "31",
+      "33",
+      "3b",
+      "32",
+      "75",
+    );
+    const rows = (await waitFor(() => {
+      const panes = tmux("list-panes", "-F", "#{pane_id} #{pane_pid}")
+        .trim()
+        .split("\n");
+      return panes.length > 1 ? panes : undefined;
+    }, "the forked pane")) as string[];
+    const [childPane, childPid] = rows
+      .find((row) => !row.startsWith(`${parent} `))!
+      .split(" ");
+    expect(capture()).not.toContain("fork in tmux");
+    expect(capture()).toContain("Fork opened");
+    await waitFor(
+      () => (capture(childPane!).includes("first turn") ? "child" : undefined),
+      "the child OMP",
+    );
+    expect(capture(childPane!)).not.toContain("second turn");
+    const command = execFileSync("ps", ["-o", "command=", "-p", childPid!], {
+      encoding: "utf8",
+    }).trim();
+    expect(command).toContain("dist/cli.js");
+    expect(command).toContain("--session");
+    expect(command).not.toContain("fish");
+    const forkFile = /--session (\S+)/.exec(command)?.[1];
+    expect(forkFile).toBeDefined();
+    expect(forkFile).not.toBe(sourceFile);
+    const entries = (await readFile(forkFile!, "utf8"))
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    expect(entries.filter((entry) => entry.type === "message").at(-1)?.id).toBe(
+      first,
+    );
+    expect(
+      entries.some(
+        (entry) => entry.type === "session" && entry.id === sourceId,
+      ),
+    ).toBe(false);
+    expect(
+      (await readFile(sourceFile, "utf8"))
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line))
+        .some((entry) => entry.type === "message" && entry.id === second),
+    ).toBe(true);
   } finally {
-    selector.dispose();
+    try {
+      tmux("kill-server");
+    } catch {}
+    await rm(root, { recursive: true, force: true });
+  }
+}, 90_000);
+
+test("Shift+Enter forks the outlined or filtered turn; ordinary Enter still rewinds", async () => {
+  const sourcePath = join(agent, "ui/overlays/pickers/rewind-selector.tsx");
+  const patchedPath = join(
+    agent,
+    "ui/overlays/pickers",
+    `rewind-selector.fork-test-${process.pid}-${Date.now()}.tsx`,
+  );
+  await writeFile(
+    patchedPath,
+    patches.patchRewindTmuxFork(await readFile(sourcePath, "utf8")),
+  );
+  try {
+    // Runtime-selected temp copy: the patch must be applied before import.
+    const RewindSelector = (await import(patchedPath)).RewindSelector as (
+      props: Record<string, unknown>,
+    ) => never;
+    const entries = [
+      {
+        type: "message",
+        id: "first",
+        parentId: null,
+        timestamp: "2026-11-23T00:00:00Z",
+        message: user("first turn"),
+      },
+      {
+        type: "message",
+        id: "second",
+        parentId: "first",
+        timestamp: "2026-11-23T00:00:01Z",
+        message: user("second turn"),
+      },
+    ];
+    const forks: string[] = [];
+    const rewinds: string[] = [];
+    const term = createTestTerminal(
+      () => ({
+        dock: RewindSelector({
+          entries,
+          terminalRows: () => 24,
+          onSelect: (id: string) => rewinds.push(id),
+          onCancel: () => {},
+          onFork: (id: string) => forks.push(id),
+        }),
+      }),
+      { columns: 120, rows: 30 },
+    );
+    try {
+      const dock = term.surface.dock();
+      expect(dock).toHaveLength(1);
+      term.surface.focus(dock[0]!);
+
+      term.press("shift+enter");
+      expect(forks).toEqual(["second"]);
+      expect(rewinds).toEqual([]);
+
+      term.press("enter");
+      expect(rewinds).toEqual(["second"]);
+
+      term.press("ctrl+j");
+      expect(forks).toEqual(["second", "second"]);
+
+      // Legacy terminals send Shift+Enter as a bare LF.
+      term.press("enter", { text: "\n" });
+      expect(forks).toEqual(["second", "second", "second"]);
+
+      term.press("f");
+      term.type("first");
+      term.press("enter");
+      expect(rewinds.at(-1)).toBe("first");
+      term.press("shift+enter");
+      expect(forks.at(-1)).toBe("first");
+
+      term.type("zzz");
+      const forksBeforeNoMatch = forks.length;
+      term.press("shift+enter");
+      expect(forks).toHaveLength(forksBeforeNoMatch);
+    } finally {
+      term.dispose();
+    }
+  } finally {
+    await rm(patchedPath, { force: true });
   }
 });

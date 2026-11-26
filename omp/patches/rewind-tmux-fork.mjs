@@ -6,67 +6,89 @@ export function createRewindTmuxForkPatches({
   function patchRewindTmuxFork(content) {
     let out = insertAfter(
       content,
-      "\tonSelect: (entryId: string) => void;\n",
-      "\tonFork?: (entryId: string) => void;\n",
+      "\tonSelect(entryId: string): void;\n",
+      "\tonFork?(entryId: string): void;\n",
       "rewind fork callback",
     ).content;
-    const legacyForkKey = 'matchesKey(data, "shift+return") || data === "\\n"';
-    if (out.includes(legacyForkKey))
-      out = out.replace(
-        legacyForkKey,
-        'matchesKey(data, "shift+return") || matchesKey(data, "ctrl+j") || data === "\\x1b[10u" || data === "\\n"',
-      );
-    out = insertBefore(
+    out = insertAfter(
       out,
-      "\t\tif (this.#filter !== undefined) {\n\t\t\tthis.#handleFilterInput(data);",
-      `\t\tif (this.deps.onFork && (matchesKey(data, "shift+enter") || matchesKey(data, "shift+return") || matchesKey(data, "ctrl+j") || data === "\\x1b[10u" || data === "\\n" || data === "\\x1b[13;2~")) {
-\t\t\tthis.#forkOutlined();
-\t\t\treturn;
+      '\t\tif (key.kind === "release") return false;\n',
+      `\t\tif (
+\t\t\tprops.onFork &&
+\t\t\t(key.id === "shift+enter" || key.id === "ctrl+j" || (key.id === "enter" && key.raw === "\\n"))
+\t\t) {
+\t\t\tfork();
+\t\t\treturn true;
 \t\t}
 `,
-      "rewind Shift+Enter including Kitty bare LF",
+      "rewind Shift+Enter including legacy LF",
     ).content;
-    out = insertBefore(
+    out = insertAfter(
       out,
-      "\t#toggleExpanded(): void {\n",
-      `\t#forkOutlined(): void {
-\t\tconst target = this.#filter === undefined
-\t\t\t? this.#outlinedTarget()
-\t\t\t: this.#filterMatches().includes(this.#selected) ? this.#targets[this.#selected] : undefined;
-\t\tif (target) this.deps.onFork?.(target.entryId);
-\t}
-
+      "\tconst rewind = (): void => {\n\t\tconst target = filter() ? (matches().includes(selected()) ? main().turns[selected()] : undefined) : outlined();\n\t\tif (target) props.onSelect(target.entryId);\n\t};\n",
+      `\tconst fork = (): void => {
+\t\tconst target = filter() ? (matches().includes(selected()) ? main().turns[selected()] : undefined) : outlined();
+\t\tif (target) props.onFork?.(target.entryId);
+\t};
 `,
-      "fork outlined turn or matching filtered turn",
+      "fork the outlined or filtered turn",
     ).content;
-    out = insertBefore(
+    out = replaceOnce(
       out,
-      '\t\tif (event.act === "rewind") {\n',
-      '\t\tif (event.act === "fork") {\n\t\t\tthis.#forkOutlined();\n\t\t\treturn;\n\t\t}\n',
+      '\t\t\t\tif (act === "rewind") rewind();\n',
+      '\t\t\t\tif (act === "rewind") rewind();\n\t\t\t\telse if (act === "fork") fork();\n',
       "native rewind fork action",
     ).content;
-    for (const caption of ["Cancel", "Show all"]) {
-      const old = `actionBar([null, actionButton("${caption}", "cancel", { keys: "escape" }), rewind]),`;
-      out = replaceOnce(
-        out,
-        old,
-        `actionBar([null, actionButton("${caption}", "cancel", { keys: "escape" }), ...(this.deps.onFork ? [actionButton("Fork in tmux", "fork", { keys: "shift+enter" })] : []), rewind]),`,
-        `rewind ${caption} bar fork hint`,
-      ).content;
-    }
-    for (const tail of [
-      '${this.#truncated ? `${formatKeyHint("a")} earlier turns  ` : ""}',
-      '${editorKey("tui.select.cancel")} show all',
-    ]) {
-      out = replaceOnce(
-        out,
-        '${formatKeyHint("enter")} rewind  ' + tail,
-        '${formatKeyHint("enter")} rewind  ${this.deps.onFork ? `${formatKeyHint("shift+enter")} fork in tmux  ` : ""}' +
-          tail,
-        "rewind terminal fork hint",
-      ).content;
-    }
+    out = insertBefore(
+      out,
+      '\t\t\t\t{button("cancel", "cancel", () => (filter() ? "Show all" : "Cancel"), "tui.select.cancel")}\n',
+      `\t\t\t\t{() =>
+\t\t\t\t\tprops.onFork ? (
+\t\t\t\t\t\t<ActionButton
+\t\t\t\t\t\t\tnodeKey="fork"
+\t\t\t\t\t\t\tid="fork"
+\t\t\t\t\t\t\tlabel={() => "Fork in tmux"}
+\t\t\t\t\t\t\ttitle={() => \`Fork in tmux  \${keyTitle("shift+enter")}\`}
+\t\t\t\t\t\t\tkeys={kbdOf("shift+enter")}
+\t\t\t\t\t\t/>
+\t\t\t\t\t) : null}
+`,
+      "rewind fork action button",
+    ).content;
+    out = insertAfter(
+      out,
+      '\t\t\tsideLabel: !line && columns().length > 0 ? "branches" : "user turns",\n',
+      "\t\t\tfork: props.onFork !== undefined,\n",
+      "rewind terminal fork fact",
+    ).content;
+    out = insertAfter(
+      out,
+      '\t\t\t\t{hint([["left"], ["right"]], () =>\n\t\t\t\t\tfilter() ? "user turns" : columns().length > 0 ? "branches" : "user turns",\n\t\t\t\t)}\n',
+      '\t\t\t\t{() => (props.onFork ? hint([kbdOf("shift+enter")], () => "fork in tmux") : null)}\n',
+      "rewind terminal fork hint",
+    ).content;
     return out;
+  }
+
+  function patchRewindTmuxTermHint(content) {
+    let out = replaceOnce(
+      content,
+      "\treadonly sideLabel: string;\n",
+      "\treadonly sideLabel: string;\n\t/** Shift+Enter opens the outlined turn in an adjacent tmux pane. */\n\treadonly fork?: boolean;\n",
+      "rewind term fork fact",
+    ).content;
+    out = replaceOnce(
+      out,
+      '\tconst rewind = `${keyLabel(theme, "enter")} rewind`;\n',
+      '\tconst rewind = `${keyLabel(theme, "enter")} rewind`;\n\tconst forkHint = term.fork ? `  ${keyLabel(theme, "shift+enter")} fork in tmux` : "";\n',
+      "rewind term fork hint",
+    ).content;
+    return replaceOnce(
+      out,
+      '? `${steps}  ${rewind}  ${cancel} show all`\n\t\t: `${steps}  ${keyLabel(theme, "f")} filter  ${rewind}  ${expandKeyLabel(theme)} expand  ${cancel} cancel`;',
+      '? `${steps}  ${rewind}${forkHint}  ${cancel} show all`\n\t\t: `${steps}  ${keyLabel(theme, "f")} filter  ${rewind}${forkHint}  ${expandKeyLabel(theme)} expand  ${cancel} cancel`;',
+      "rewind term fork hints",
+    ).content;
   }
 
   function patchSessionForkLeaf(content) {
@@ -142,6 +164,12 @@ export function createRewindTmuxForkPatches({
   function patchRewindTmuxController(content) {
     let out = insertAfter(
       content,
+      'import { getAgentDir, getProjectDir, logger, normalizePathForComparison, sanitizeText } from "@oh-my-pi/pi-utils";\n',
+      'import { resolveCliEntryCmd } from "../../subprocess/worker-client";\n',
+      "fork relaunch command",
+    ).content;
+    out = insertAfter(
+      out,
       "\t\t\tonSelect: entryId => void this.#rewindFromTranscript(entryId, done),\n",
       "\t\t\tonFork: entryId => void this.#forkRewindInTmux(entryId, done),\n",
       "wire rewind tmux fork",
@@ -172,8 +200,7 @@ export function createRewindTmuxForkPatches({
 \t\t\tconst proc = Bun.spawn([
 \t\t\t\t"tmux", "split-window", "-h", "-t", pane, "-c", this.ctx.sessionManager.getCwd(),
 \t\t\t\t"-e", \`PI_CODING_AGENT_DIR=\${getAgentDir()}\`,
-\t\t\t\t"env", "-u", "PI_SESSION_ID", "fish", "-lc", "exec $argv", "--",
-\t\t\t\tprocess.execPath, process.argv[1], "--session", forkFile,
+\t\t\t\t"env", "-u", "PI_SESSION_ID", ...resolveCliEntryCmd(), "--session", forkFile,
 \t\t\t], { stdin: "ignore", stdout: "ignore", stderr: "pipe" });
 \t\t\tconst [code, stderr] = await Promise.all([proc.exited, new Response(proc.stderr).text()]);
 \t\t\tif (code !== 0) throw new Error(stderr.trim() || \`tmux exited \${code}\`);
@@ -192,6 +219,7 @@ export function createRewindTmuxForkPatches({
 
   return {
     patchRewindTmuxFork,
+    patchRewindTmuxTermHint,
     patchSessionForkLeaf,
     patchSessionForkFile,
     patchRewindTmuxController,
