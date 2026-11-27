@@ -236,3 +236,32 @@ export function patchPlannotatorPiTuiCompat(content) {
     out = out.replaceAll('Key.ctrlAlt("p")', '"ctrl+alt+p"');
   return out;
 }
+
+export function patchPlannotatorInboxBranch(content, { replaceAny }) {
+  return replaceAny(
+    content,
+    ['\tif (detectPiHost(pi) === "oh-my-pi") pi.on("session_switch", update);'],
+    '\tif (detectPiHost(pi) === "oh-my-pi") {\n\t\tpi.on("session_switch", update);\n\t\tpi.on("session_branch", update);\n\t}',
+    "refresh Plannotator Inbox on OMP session branch",
+  ).content;
+}
+
+export function patchPlannotatorPhaseBranch(content, { replaceAny }) {
+  let out = replaceAny(
+    content,
+    [
+      '\tif (piHost === "oh-my-pi") pi.on("session_switch" as "session_start", async (_event, ctx) => {',
+    ],
+    "\tconst onOmpSessionChange = async (_event: unknown, ctx: ExtensionContext) => {",
+    "extract Plannotator OMP session change handler",
+  ).content;
+  out = replaceAny(
+    out,
+    [
+      '\t\tawait resyncPhaseFromSession(ctx, { phaseWhenUnrecorded: "idle", warnOnPlanning: true });\n\t});',
+    ],
+    '\t\tawait resyncPhaseFromSession(ctx, { phaseWhenUnrecorded: "idle", warnOnPlanning: true });\n\t};\n\tif (piHost === "oh-my-pi") {\n\t\tpi.on("session_switch" as "session_start", onOmpSessionChange);\n\t\tpi.on("session_branch" as "session_start", onOmpSessionChange);\n\t}',
+    "resync Plannotator phase on OMP session branch",
+  ).content;
+  return out;
+}

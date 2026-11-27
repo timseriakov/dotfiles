@@ -11,6 +11,7 @@
  * - status line model: Starship-style `via Model Name`, with `via` white, model green, no Node.js hexagon icon
  * - status line spacing: no outer padding, configured separator only between segments
  * - chat messages: remove 1-column left padding from assistant/user text
+ * - user messages: draw attached images above the bubble, with `[Image #n]` fallback
  * - default editor: borderless, paddingX 0, green prompt gutter ` `
  * - visible width: strip ANSI SGR/control sequences before measuring styled status segments
  * - editor status line: render top status line even when border chrome is hidden
@@ -40,6 +41,7 @@ import { createStatusLinePatches } from "./patches/status-line.mjs";
 import { createWorkingSpacingPatches } from "./patches/working-spacing.mjs";
 import { createComposerDetailsPatches } from "./patches/composer-details.mjs";
 import { createAttachmentPreviewPatches } from "./patches/attachment-preview.mjs";
+import { createUserMessageImagePatches } from "./patches/user-message-images.mjs";
 import { createStatusBandPatches } from "./patches/status-band.mjs";
 import { createUiComponentPatches } from "./patches/ui-components.mjs";
 import { createInputSessionPatches } from "./patches/input-session.mjs";
@@ -56,6 +58,8 @@ import {
   patchPlannotatorLoopbackPort,
   patchPlannotatorNotifications,
   patchPlannotatorPiTuiCompat,
+  patchPlannotatorInboxBranch,
+  patchPlannotatorPhaseBranch,
   patchPlannotatorPlanTailnet,
   patchPlannotatorReviewTailnet,
 } from "./patches/plannotator.mjs";
@@ -386,6 +390,7 @@ const patches = {
   ...createStatusLinePatches(patchHelpers),
   ...createStatusBandPatches(patchHelpers),
   ...createAttachmentPreviewPatches(patchHelpers),
+  ...createUserMessageImagePatches(patchHelpers),
   ...createComposerDetailsPatches(patchHelpers),
   ...createWorkingSpacingPatches(patchHelpers),
   ...createUiComponentPatches(patchHelpers),
@@ -439,6 +444,8 @@ try {
       patchPlannotatorPlanTailnet,
       patchPlannotatorReviewTailnet,
       patchPlannotatorPiTuiCompat,
+      patchPlannotatorInboxBranch,
+      patchPlannotatorPhaseBranch,
     },
   });
   console.log("OMP monkey patches applied.");

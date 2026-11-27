@@ -66,6 +66,8 @@ test("path lastSegment, compact vim, via and plain context patch idempotently", 
   const once = patch.patchStatusSegments(segmentsSource);
   assert.match(once, /import \* as path from "node:path";/);
   assert.match(once, /path\.basename\(facts\.cwd\) \|\| facts\.cwd/);
+  assert.match(once, /base === "urban-prime-mono" \? "upm"/);
+  assert.match(once, /base === "qutebrowser" \? "qt"/);
   assert.match(
     once,
     /const labels = \{ insert: "I", normal: "N", visual: "V", "visual-line": "VL", replace: "R" \};/,
@@ -100,6 +102,9 @@ const topSource = `function paintTop(node: UiNode, cx: PaintContext): Block {
 	let segs = look.segs;
 	if (band) segs = segs.filter(seg => seg.key() !== "session_name");
 	const { percent, window } = look.context;
+	const fit = fitStatus(cx, segs, {
+		separatorWidth: visibleWidth(sep.left),
+	});
 	const group = (texts, separator) => texts.length === 0 ? "" : \`\${bg}\${fg} \${texts.join(\` \${sepSgr}\${separator}\${fg} \`)} \${RESET}\`;
 	if (width === 0 || (chip && (!leftRow || !rightRow))) row = leftRow + (leftRow && rightRow ? " " : "") + rightRow;
 	else row = leftRow + gauge(look, Math.max(1, width - fit.leftWidth - fit.rightWidth), embedded, cx) + rightRow;
@@ -116,7 +121,57 @@ test("band keeps session, draws no caps, and leaves a plain gap", () => {
     /" "\.repeat\(Math\.max\(1, width - visibleWidth\(leftRow\) - visibleWidth\(rightRow\)\)\)/,
   );
   assert.match(once, /band \? `\$\{bg\}\$\{fg\}\$\{texts\.join/);
+  assert.match(once, /groupPadding: band \? 0 : 2/);
   assert.equal(patch.patchStatusTop(once), once);
+});
+
+test("status fit preserves compact band and context priority", () => {
+  const source = `function groupWidth(slots: readonly FittedSeg[], sepWidth: number): number {
+  let width = 2 + (slots.length - 1) * (sepWidth + 2);
+}
+interface StatusFitOptions {
+	readonly separatorWidth: number;
+	/** Groups to keep */
+}
+const leftWidth = () => groupWidth(left, sepWidth);
+const rightWidth = () => groupWidth(right, sepWidth);`;
+  const once = patch.patchStatusFit(source);
+  assert.match(
+    once,
+    /padding \+ \(slots\.length - 1\) \* \(sepWidth \+ padding\)/,
+  );
+  assert.match(once, /groupWidth\(left, sepWidth, options\.groupPadding\)/);
+  const formula = once.match(/let width = (.*);/)[1];
+  const width = new Function(
+    "slots",
+    "sepWidth",
+    "padding",
+    `return ${formula}`,
+  );
+  assert.equal(width([1, 2, 3, 4, 5, 6], 1, 0), 5);
+  assert.equal(width([1, 2, 3, 4, 5, 6], 1, 2), 17);
+  assert.equal(patch.patchStatusFit(once), once);
+  const priority =
+    "priority: elastic ? rightCount + left.length + 2 : rightCount + 1 + (left.length - index),";
+  const patched = patch.patchStatusPriorities(priority);
+  assert.match(
+    patched,
+    /id === "context_pct" \? rightCount \+ left\.length \+ 1/,
+  );
+  const expression = patched.slice("priority: ".length, -1);
+  const rank = new Function(
+    "elastic",
+    "rightCount",
+    "left",
+    "index",
+    "id",
+    `return ${expression}`,
+  );
+  assert.ok(
+    rank(false, 1, Array(6), 5, "context_pct") >
+      rank(false, 1, Array(6), 1, "git"),
+  );
+  assert.equal(patch.patchStatusPriorities(patched), patched);
 });
 
 const shapesSource = `const band: ComposerShape = {

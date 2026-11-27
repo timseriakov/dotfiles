@@ -13,6 +13,10 @@ export function createStatusBandPatches(ctx) {
 
   function patchStatusSegments(content) {
     let out = content;
+    out = out.replace(
+      '\t\tconst base = path.basename(facts.cwd) || facts.cwd;\n\t\tconst label = base === "urban-prime-mono" ? "upm" : base === "qutebrowser" ? "qt" : base;',
+      "\t\tconst label = path.basename(facts.cwd) || facts.cwd;",
+    );
     out = replaceOnce(
       out,
       'import { pathToFileURL } from "node:url";',
@@ -24,6 +28,12 @@ export function createStatusBandPatches(ctx) {
       '\tconst s = "statusLinePath";\n\tif (strip && facts.worktree) {',
       '\tconst s = "statusLinePath";\n\tif (opts.lastSegment) {\n\t\tconst label = path.basename(facts.cwd) || facts.cwd;\n\t\tconst out = view(input, [span(label, s)], [{ t: label, s, href }]);\n\t\treturn { ...out, look: { ...out.look, truncate: "start" } };\n\t}\n\tif (strip && facts.worktree) {',
       "status path last segment only",
+    ).content;
+    out = replaceOnce(
+      out,
+      "\t\tconst label = path.basename(facts.cwd) || facts.cwd;",
+      '\t\tconst base = path.basename(facts.cwd) || facts.cwd;\n\t\tconst label = base === "urban-prime-mono" ? "upm" : base === "qutebrowser" ? "qt" : base;',
+      "status path project aliases",
     ).content;
     out = replaceOnce(
       out,
@@ -46,11 +56,59 @@ export function createStatusBandPatches(ctx) {
     return out;
   }
 
+  function patchStatusFit(content) {
+    let out = replaceOnce(
+      content,
+      "function groupWidth(slots: readonly FittedSeg[], sepWidth: number): number {",
+      "function groupWidth(slots: readonly FittedSeg[], sepWidth: number, padding = 2): number {",
+      "status fit group padding parameter",
+    ).content;
+    out = replaceOnce(
+      out,
+      "let width = 2 + (slots.length - 1) * (sepWidth + 2);",
+      "let width = padding + (slots.length - 1) * (sepWidth + padding);",
+      "status fit measured padding",
+    ).content;
+    out = replaceOnce(
+      out,
+      "\treadonly separatorWidth: number;\n\t/** Groups to keep",
+      "\treadonly separatorWidth: number;\n\treadonly groupPadding?: number;\n\t/** Groups to keep",
+      "status fit optional padding",
+    ).content;
+    out = replaceOnce(
+      out,
+      "groupWidth(left, sepWidth)",
+      "groupWidth(left, sepWidth, options.groupPadding)",
+      "status fit left padding",
+    ).content;
+    return replaceOnce(
+      out,
+      "groupWidth(right, sepWidth)",
+      "groupWidth(right, sepWidth, options.groupPadding)",
+      "status fit right padding",
+    ).content;
+  }
+
+  function patchStatusPriorities(content) {
+    return replaceOnce(
+      content,
+      "priority: elastic ? rightCount + left.length + 2 : rightCount + 1 + (left.length - index),",
+      'priority: elastic ? rightCount + left.length + 2 : id === "context_pct" ? rightCount + left.length + 1 : rightCount + 1 + (left.length - index),',
+      "status context priority",
+    ).content;
+  }
+
   function patchStatusTop(content) {
     let out = content.replace(
       "\tconst segs = look.segs;",
       '\tlet segs = look.segs;\n\tif (band) segs = segs.filter(seg => seg.key() !== "session_name");',
     );
+    out = replaceOnce(
+      out,
+      "\tconst fit = fitStatus(cx, segs, {\n\t\tseparatorWidth: visibleWidth(sep.left),",
+      "\tconst fit = fitStatus(cx, segs, {\n\t\tgroupPadding: band ? 0 : 2,\n\t\tseparatorWidth: visibleWidth(sep.left),",
+      "status band exact fit",
+    ).content;
     out = replaceOnce(
       out,
       '\tconst bg = look.transparent ? BG_DEFAULT : bgSgr(theme, "statusLineBg");\n\tconst caps = sep.caps && !look.transparent ? sep.caps : undefined;',
@@ -158,6 +216,8 @@ export function createStatusBandPatches(ctx) {
     patchWorkingTitle,
     patchQuietWelcomeStartup,
     patchWelcomeFrame,
+    patchStatusFit,
+    patchStatusPriorities,
     patchSessionNameColor,
     patchStatusLineTypes,
     patchStatusSegments,

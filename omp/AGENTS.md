@@ -125,6 +125,7 @@ Do not run `plannotator update` for this standalone binary: native auto-update a
 After source patches, verify bundled markers in `~/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js` when visual behavior matters.
 
 - On each OMP/Plannotator update, check release notes, docs, and implementation for native equivalents to every relevant local monkey-patch. Migrate only with evidence of behavioral equivalence; remove obsolete patches, routes, and markers and update checks. Keep protective patches when equivalence is unclear, and report replacements, remaining patches with reasons, and any patches with no native equivalent.
+- Plannotator 0.29.4 OMP `session_branch` compatibility: `patchPlannotatorInboxBranch` refreshes Inbox claim/wake, and `patchPlannotatorPhaseBranch` resynchronizes planning state. On each extension update, inspect pristine upstream handlers for equivalent branch handling; once verified, remove the corresponding local patches, routes, imports and tests rather than carrying duplicates. Verify delivery to the forked session and ordinary switch/resume behavior before removal; the local patch has not been verified with a live Inbox reply after fork.
 
 ## Code Conventions & Common Patterns
 
@@ -212,6 +213,10 @@ Expected output includes `ok`.
   - basename path such as `omp`, not `/Users/tim/dev/dotfiles/omp`
   - Starship-like `on  ... via ...` with `context_pct` after the model segment
   - prompt gutter ` `
+  - project aliases `urban-prime-mono` → `upm` and `qutebrowser` → `qt`
+  - narrow SSH-like PTY (40–80 columns): known context occupancy remains visible as a percentage even when lower-priority segments must yield; test with a session containing actual usage, not only an empty startup
+
+After every OMP update or status-line patch, run `node --test patches/status-band.test.mjs`, reapply patches twice to check idempotency, and verify the wide and narrow PTY output above. An empty session can have unknown occupancy and is not evidence that percentage rendering works.
 
 - Backpass compatibility smoke:
 

@@ -62,6 +62,7 @@ export function runPatchRoutes(ctx) {
     ["modes/view-model/status-line/types.ts", patches.patchStatusLineTypes],
     ["ui/status/segments.ts", patches.patchStatusSegments],
     ["ui/status/status-line.tsx", patches.patchStatusLineSubagentBadge],
+    ["ui/status/status-line.tsx", patches.patchStatusPriorities],
     ["ui/status/composer-facts.tsx", patches.patchComposerFactsSubagentBadge],
     ["ui/status/segments.ts", patches.patchSessionNameColor],
     ["modes/interactive/frame.tsx", patches.patchWelcomeFrame],
@@ -69,6 +70,7 @@ export function runPatchRoutes(ctx) {
     ["modes/interactive-mode.ts", patches.patchQuietWelcomeStartup],
     ["modes/interactive-mode.ts", patches.patchWorkingTitle],
     ["ui/styles/messages/summary.ts", patches.patchSummaryDividerRule],
+    ["ui/styles/messages/user.ts", patches.patchUserMessageImages],
     ["ui/styles/status/top.ts", patches.patchStatusTop],
     ["ui/styles/composer/shapes.ts", patches.patchComposerShapes],
     ["ui/composer/chips.tsx", patches.patchComposerChipsPreviewSize],
@@ -94,6 +96,7 @@ export function runPatchRoutes(ctx) {
   // 19.2 rewrote @oh-my-pi/pi-tui and moved the terminal renderers into this
   // package; the old pi-tui source routes have no target here (see AGENTS.md).
   patchTuiFile("term/painters/editor.ts", patches.patchEditorGhostGap);
+  patchTuiFile("term/painters/status.ts", patches.patchStatusFit);
   const piAiRoutes = [
     ["types.ts", patches.patchPiAiTypes],
     ["providers/openai-completions.ts", patches.patchPiAiOpenAICompletions],
@@ -115,13 +118,22 @@ export function runPatchRoutes(ctx) {
   }
 
   const pluginRoutes = [
+    ...[".omp/plugins", ".omp/agent/npm"].map((root) => [
+      path.join(home, root, "node_modules/@plannotator/pi-extension/inbox.ts"),
+      `refresh Plannotator Inbox on session branch (${root})`,
+      (content) => patches.patchPlannotatorInboxBranch(content, { replaceAny }),
+    ]),
     [
       path.join(
         home,
         ".omp/plugins/node_modules/@plannotator/pi-extension/index.ts",
       ),
       "Plannotator extension uses host pi-tui shortcuts",
-      (content) => patches.patchPlannotatorPiTuiCompat(content),
+      (content) =>
+        patches.patchPlannotatorPhaseBranch(
+          patches.patchPlannotatorPiTuiCompat(content),
+          { replaceAny },
+        ),
     ],
     [
       path.join(
@@ -129,7 +141,11 @@ export function runPatchRoutes(ctx) {
         ".omp/agent/npm/node_modules/@plannotator/pi-extension/index.ts",
       ),
       "Plannotator npm-tree copy uses host pi-tui shortcuts",
-      (content) => patches.patchPlannotatorPiTuiCompat(content),
+      (content) =>
+        patches.patchPlannotatorPhaseBranch(
+          patches.patchPlannotatorPiTuiCompat(content),
+          { replaceAny },
+        ),
     ],
     [
       path.join(
