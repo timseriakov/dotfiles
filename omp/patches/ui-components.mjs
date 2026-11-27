@@ -360,6 +360,21 @@ export function createUiComponentPatches(ctx) {
     ).content;
   }
 
+  // The borderless theme blanks `box.horizontal`; the compaction/handoff/branch
+  // divider reuses that glyph, so its centered rules vanish. Keep a rule for
+  // the divider only, leaving frames borderless.
+  function patchSummaryDividerRule(content) {
+    return replaceAny(
+      content,
+      [
+        "const rule = theme.symbols.box.horizontal;",
+        'const rule = theme.symbols.box.horizontal || theme.symbols.symbol("tree.horizontal") || "─";',
+      ],
+      'const rule = theme.symbols.box.horizontal || theme.symbols.symbol("tree.horizontal") || "─";',
+      "summary divider rule glyph",
+    ).content;
+  }
+
   return {
     patchWelcome,
     patchAssistantMessage,
@@ -369,5 +384,6 @@ export function createUiComponentPatches(ctx) {
     patchDynamicBorder,
     patchInteractiveMode,
     patchSpellingUnderline,
+    patchSummaryDividerRule,
   };
 }

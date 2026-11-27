@@ -14,9 +14,8 @@ function replaceAny(content, alternatives, newText, label) {
   };
 }
 
-const { patchWelcome, patchDynamicBorder } = createUiComponentPatches({
-  replaceAny,
-});
+const { patchWelcome, patchDynamicBorder, patchSummaryDividerRule } =
+  createUiComponentPatches({ replaceAny });
 const dynamicBorderWithLabel = `\trender(width: number): readonly string[] {
 \t\tconst label = typeof this.#label === "function" ? this.#label() : this.#label;
 \t\tif (this.#cachedLines && this.#cachedWidth === width && this.#cachedLabel === label) {
@@ -52,4 +51,14 @@ test("dynamic border stays disabled for OMP 18.16 label-aware renderer", () => {
     /render\(_width: number\): readonly string\[\]\s*\{\s*return \[\];/,
   );
   assert.equal(patchDynamicBorder(patched), patched);
+});
+test("compaction divider keeps a rule when the theme blanks box lines", () => {
+  const source = `\tconst rule = theme.symbols.box.horizontal;\n\treturn rule.repeat(width);`;
+  const patched = patchSummaryDividerRule(source);
+
+  assert.match(
+    patched,
+    /theme\.symbols\.box\.horizontal \|\| theme\.symbols\.symbol\("tree\.horizontal"\) \|\| "─"/,
+  );
+  assert.equal(patchSummaryDividerRule(patched), patched);
 });

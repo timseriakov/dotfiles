@@ -68,6 +68,7 @@ export function runPatchRoutes(ctx) {
     ["modes/interactive/frame.tsx", patches.patchWorkingBandGap],
     ["modes/interactive-mode.ts", patches.patchQuietWelcomeStartup],
     ["modes/interactive-mode.ts", patches.patchWorkingTitle],
+    ["ui/styles/messages/summary.ts", patches.patchSummaryDividerRule],
     ["ui/styles/status/top.ts", patches.patchStatusTop],
     ["ui/styles/composer/shapes.ts", patches.patchComposerShapes],
     ["ui/composer/chips.tsx", patches.patchComposerChipsPreviewSize],
