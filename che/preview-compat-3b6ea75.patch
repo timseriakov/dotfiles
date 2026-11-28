@@ -1,0 +1,76 @@
+diff --git a/yazi-actor/src/lives/core.rs b/yazi-actor/src/lives/core.rs
+index 46af638..f5ec326 100644
+--- a/yazi-actor/src/lives/core.rs
++++ b/yazi-actor/src/lives/core.rs
+@@ -9,6 +9,7 @@ pub(super) struct Core {
+ 	inner: PtrCell<yazi_core::Core>,
+ 
+ 	c_active: Option<Value>,
++	c_tab:    Option<Value>,
+ 	c_tabs:   Option<Value>,
+ 	c_tasks:  Option<Value>,
+ 	c_yanked: Option<Value>,
+@@ -28,6 +29,7 @@ impl Core {
+ 			inner: inner.into(),
+ 
+ 			c_active: None,
++			c_tab:    None,
+ 			c_tabs:   None,
+ 			c_tasks:  None,
+ 			c_yanked: None,
+@@ -54,6 +56,7 @@ impl UserData for Core {
+ 			}
+ 			Ok(match &*key.as_bytes() {
+ 				b"active" => reuse!(active, super::Tab::make(me.active())),
++				b"tab" => reuse!(tab, super::Tab::make(me.active())),
+ 				b"tabs" => reuse!(tabs, super::Tabs::make(&me.mgr.tabs)),
+ 				b"tasks" => reuse!(tasks, super::Tasks::make(&me.tasks)),
+ 				b"yanked" => reuse!(yanked, super::Yanked::make(&me.mgr.yanked)),
+diff --git a/yazi-plugin/preset/plugins/image.lua b/yazi-plugin/preset/plugins/image.lua
+index f0365c7..7e3315a 100644
+--- a/yazi-plugin/preset/plugins/image.lua
++++ b/yazi-plugin/preset/plugins/image.lua
+@@ -2,7 +2,7 @@ local M = {}
+ 
+ function M:peek(job)
+ 	local start, url = os.clock(), ya.file_cache(job)
+-	if not url or not fs.lstat(url) then
++	if not url or not fs.cha(url) then
+ 		url = job.file.url
+ 	end
+ 
+@@ -16,7 +16,7 @@ function M:seek() end
+ 
+ function M:preload(job)
+ 	local cache = ya.file_cache(job)
+-	if not cache or fs.lstat(cache) then
++	if not cache or fs.cha(cache) then
+ 		return true
+ 	end
+ 
+diff --git a/yazi-plugin/preset/plugins/pdf.lua b/yazi-plugin/preset/plugins/pdf.lua
+index 2babec4..f021757 100644
+--- a/yazi-plugin/preset/plugins/pdf.lua
++++ b/yazi-plugin/preset/plugins/pdf.lua
+@@ -29,7 +29,7 @@ end
+ 
+ function M:preload(job)
+ 	local cache = ya.file_cache(job)
+-	if not cache or fs.lstat(cache) then
++	if not cache or fs.cha(cache) then
+ 		return true
+ 	end
+ 
+diff --git a/yazi-plugin/preset/plugins/video.lua b/yazi-plugin/preset/plugins/video.lua
+index b4e9038..1df3319 100644
+--- a/yazi-plugin/preset/plugins/video.lua
++++ b/yazi-plugin/preset/plugins/video.lua
+@@ -34,7 +34,7 @@ function M:preload(job)
+ 		return true
+ 	end
+ 
+-	local stat = fs.lstat(cache)
++	local stat = fs.cha(cache)
+ 	if stat and stat.len > 0 then
+ 		return true
+ 	end
