@@ -139,6 +139,97 @@ test("independent fork ends at selection, copies artifacts, preserves source and
   }
 });
 
+test("detached forks get unique lineage names and never rename the parent", async () => {
+  const root = await mkdtemp(join(tmpdir(), "omp-rewind-fork-names-"));
+  const sessions = join(root, "sessions");
+  const parent = SessionManager.create(root, sessions);
+  const forks: InstanceType<typeof SessionManager>[] = [];
+  const forkAt = async (source: string, leafId: string) => {
+    const fork = await SessionManager.forkFrom(
+      source,
+      root,
+      sessions,
+      undefined,
+      {
+        leafId,
+        suppressBreadcrumb: true,
+      },
+    );
+    forks.push(fork);
+    return fork;
+  };
+  try {
+    const chosen = parent.appendMessage(user("chosen turn"));
+    await parent.ensureOnDisk();
+    await parent.setSessionName("Named parent", "user");
+    await parent.flush();
+    const source = parent.getSessionFile()!;
+
+    const first = await forkAt(source, chosen);
+    expect(first.getSessionName()).toBe("Named parent (fork 1)");
+    const second = await forkAt(source, chosen);
+    expect(second.getSessionName()).toBe("Named parent (fork 2)");
+    // A fork of a fork keeps the root base and takes the next free number.
+    const nested = await forkAt(first.getSessionFile()!, chosen);
+    expect(nested.getSessionName()).toBe("Named parent (fork 3)");
+    // A user rename changes only the title slot; its number still counts.
+    await second.setSessionName("Named parent (fork 5)", "user");
+    const afterRename = await forkAt(source, chosen);
+    expect(afterRename.getSessionName()).toBe("Named parent (fork 6)");
+    expect(parent.getSessionName()).toBe("Named parent");
+
+    const header = (await readFile(nested.getSessionFile()!, "utf8"))
+      .split("\n")
+      .map((line) => {
+        try {
+          return JSON.parse(line) as { type?: string; title?: string };
+        } catch {
+          return undefined;
+        }
+      })
+      .find((entry) => entry?.type === "session");
+    expect(header?.title).toBe("Named parent (fork 3)");
+  } finally {
+    for (const fork of forks) await fork.close();
+    await parent.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a nameless parent leaves only the fork suffix", async () => {
+  const root = await mkdtemp(join(tmpdir(), "omp-rewind-fork-anon-"));
+  const sessions = join(root, "sessions");
+  const parent = SessionManager.create(root, sessions);
+  const forks: InstanceType<typeof SessionManager>[] = [];
+  const forkAt = async (leafId: string, source = parent.getSessionFile()!) => {
+    const fork = await SessionManager.forkFrom(
+      source,
+      root,
+      sessions,
+      undefined,
+      { leafId, suppressBreadcrumb: true },
+    );
+    forks.push(fork);
+    return fork;
+  };
+  try {
+    const chosen = parent.appendMessage(user("anonymous turn"));
+    await parent.ensureOnDisk();
+    await parent.flush();
+    const first = await forkAt(chosen);
+    expect(first.getSessionName()).toBe("(fork 1)");
+    expect((await forkAt(chosen)).getSessionName()).toBe("(fork 2)");
+    expect(
+      (await forkAt(chosen, first.getSessionFile()!)).getSessionName(),
+    ).toBe("(fork 3)");
+    expect(parent.getSessionName()).toBeUndefined();
+  } finally {
+    for (const fork of forks) await fork.close();
+    await parent.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("rewind fork launches a ready child OMP at the chosen cut and closes the picker", async () => {
   if (!Bun.which("tmux")) return;
   const cwd = process.cwd();
@@ -150,6 +241,7 @@ test("rewind fork launches a ready child OMP at the chosen cut and closes the pi
   const sourceFile = session.getSessionFile()!;
   const sourceId = session.getSessionId();
   await session.ensureOnDisk();
+  await session.setSessionName("e2e parent", "user");
   await session.flush();
   await session.close();
   const tmux = (...args: string[]) =>
@@ -249,6 +341,9 @@ test("rewind fork launches a ready child OMP at the chosen cut and closes the pi
       .trim()
       .split("\n")
       .map((line) => JSON.parse(line));
+    expect(entries.find((entry) => entry.type === "session")?.title).toBe(
+      "e2e parent (fork 1)",
+    );
     expect(entries.filter((entry) => entry.type === "message").at(-1)?.id).toBe(
       first,
     );

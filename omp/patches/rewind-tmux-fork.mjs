@@ -94,6 +94,12 @@ export function createRewindTmuxForkPatches({
   function patchSessionForkLeaf(content) {
     let out = insertAfter(
       content,
+      'import { type SessionTitleUpdate, serializeTitleSlot } from "./session-title-slot";\n',
+      'import { parseTitleSlotFromContent } from "./session-title-slot";\nimport { sessionHeaderFromPrefix } from "./session-header-id";\n',
+      "fork title readers",
+    ).content;
+    out = insertAfter(
+      out,
       "\t\t\trepairInterruptedTail?: boolean;\n",
       "\t\t\tleafId?: string;\n",
       "forkFrom optional history boundary",
@@ -104,6 +110,28 @@ export function createRewindTmuxForkPatches({
       '\t\tlet history = sourceEntries.filter(entry => entry.type !== "session") as SessionEntry[];',
       "allow forkFrom history cut",
     ).content;
+    // The installed build may already carry the naming step: upgrade its
+    // suffix patterns instead of anchoring on text they replaced.
+    const naming = "// Name the detached fork after its lineage";
+    const forkBaseLine =
+      '\t\t\tconst base = (manager.#sessionName ?? "").replace(/(?: ?\\(fork \\d+\\))+$/, "");';
+    const forkMatchLine =
+      '\t\t\t\tconst match = /^(.*?)(?: \\(fork |\\(fork )(\\d+)\\)$/.exec(title ?? "");';
+    if (out.includes(naming)) {
+      out = replaceOnce(
+        out,
+        '\t\t\tconst base = (manager.#sessionName ?? "").replace(/(?: \\(fork \\d+\\))+$/, "");',
+        forkBaseLine,
+        "fork lineage base without a leading space",
+      ).content;
+      out = replaceOnce(
+        out,
+        '\t\t\t\tconst match = /^(.*) \\(fork (\\d+)\\)$/.exec(title ?? "");',
+        forkMatchLine,
+        "fork lineage sibling without a leading space",
+      ).content;
+      return out;
+    }
     out = replaceOnce(
       out,
       "\t\tmanager.#index.rebuild(history);\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();",
@@ -117,6 +145,38 @@ export function createRewindTmuxForkPatches({
 \t\t}
 \t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();`,
       "cut independent fork to selected branch without later history",
+    ).content;
+    out = replaceOnce(
+      out,
+      "\t\t\tmanager.#index.rebuild(manager.#entries);\n\t\t}\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();",
+      `\t\t\tmanager.#index.rebuild(manager.#entries);
+\t\t\t${naming}: suffixes from forks of forks
+\t\t\t// collapse to one base, existing siblings reserve their numbers, and a
+\t\t\t// nameless parent leaves the bare suffix.
+${forkBaseLine}
+\t\t\tconst siblings = await Promise.all(
+\t\t\t\tmanager.#storage.listFilesSync(dir, "*.jsonl").map(async file => {
+\t\t\t\t\ttry {
+\t\t\t\t\t\tconst [head] = await manager.#storage.readTextSlices(file, 16 * 1024, 0);
+\t\t\t\t\t\treturn [
+\t\t\t\t\t\t\tparseTitleSlotFromContent(head)?.title,
+\t\t\t\t\t\t\tsessionHeaderFromPrefix(Buffer.from(head))?.header.title,
+\t\t\t\t\t\t];
+\t\t\t\t\t} catch {
+\t\t\t\t\t\treturn [];
+\t\t\t\t\t}
+\t\t\t\t}),
+\t\t\t);
+\t\t\tlet next = 1;
+\t\t\tfor (const title of siblings.flat()) {
+${forkMatchLine}
+\t\t\t\tif (match && match[1] === base) next = Math.max(next, Number(match[2]) + 1);
+\t\t\t}
+\t\t\tmanager.#sessionName = manager.#header.title = \`\${base} (fork \${next})\`.trim();
+\t\t\tmanager.#titleSource = manager.#header.titleSource = "user";
+\t\t}
+\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();`,
+      "name detached forks by lineage",
     ).content;
     return out;
   }
