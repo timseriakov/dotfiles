@@ -154,3 +154,11 @@ handy/settings_store.json
 cliamp/playlists/audio/*.mp3
 mcpproxy/instance-id
 /omp/agent/skill-descriptions.db.lock
+
+# OMP generated local state and analysis workspaces
+/omp/agent/transcripts.db*
+/omp/agent/memories/
+/omp/agent/ghidra-projects/
+
+# MCPProxy automatic configuration backup
+/mcpproxy/mcp_config.json.bak
