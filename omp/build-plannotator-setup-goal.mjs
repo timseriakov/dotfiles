@@ -19,17 +19,17 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { patchSetupGoalTailnetSources } from "./patches/plannotator-setup-goal-tailscale.mjs";
 import { patchInboxSidebarRestart } from "./patches/plannotator-inbox-sidebar-restart.mjs";
 
-export const VERSION = "0.29.4";
-export const SOURCE_COMMIT = "e23acfd5a36140a4667ee7795cf62f441ca6c2ec";
+export const VERSION = "0.29.22";
+export const SOURCE_COMMIT = "771c606b69de9eb26cad51e477dd8b6ca3f03f8b";
 export const ARCHIVE_SHA256 =
-  "d8bb2078362d5fdc3a3597fb5bfaa64029295e557bdb0a09cf69bf3c1d22a723";
+  "633c936954b5be1d4949d7799721385887634e1802fb76323fc81db69a6fe9c3";
 export const SOURCE_HASHES = {
   "apps/hook/server/index.ts":
-    "d141f6bfef3d1fa5443a72154953e8d11e14665e1e9456770c9777ee67cb6d8a",
+    "8d54dee0953bdc3581106250e74559e0436124404d734673b8b99c45c6299043",
   "packages/server/goal-setup.ts":
-    "a5a4bd45537bdcf335e688f5fdc7e615cee6dc8d1276a27ed0b6d283ad26366c",
+    "454c2929891df2f22a9a5b4da0fe18f52bfd50fc435cda601120639e3ebc6892",
   "packages/inbox/components/Sidebar.tsx":
-    "defd10edd9f854ca8a7f91c0582e834182ae66ed20fa350650cb33e32bb83f25",
+    "ed2ba9d69ab146c27026f69fca0e3187ac72fd4337cf3e2ae65db7ef826482f7",
 };
 export const CACHE = path.join(
   os.homedir(),

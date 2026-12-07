@@ -20,7 +20,8 @@ export function runPatchRoutes(ctx) {
 
   const sourceRoutes = [
     [
-      "tools/browser.ts",
+      // 19.3.0 moved invokeBrowser out of tools/browser.ts into actions.ts.
+      ["tools/browser/actions.ts", "tools/browser.ts"],
       (content) => patches.patchBrowserRelayOnly(content, { replaceAny }),
     ],
     ["cli.ts", patches.patchCliStartupPrepaint],
@@ -29,10 +30,6 @@ export function runPatchRoutes(ctx) {
       "modes/controllers/input-controller.ts",
       (content) =>
         patches.patchExpandedBtwDispatch(patches.patchInputController(content)),
-    ],
-    [
-      "modes/controllers/input-controller.ts",
-      patches.patchFocusedSubagentAdvisorController,
     ],
     [
       "slash-commands/builtin-collaboration.ts",
@@ -53,7 +50,6 @@ export function runPatchRoutes(ctx) {
     ["session/session-manager.ts", patches.patchSessionManager],
     ["session/session-manager.ts", patches.patchSessionForkLeaf],
     ["session/session-paths.ts", patches.patchSessionPaths],
-    ["session/session-tools.ts", patches.patchSessionTools],
     ["session/turn-recovery.ts", patches.patchTurnRecovery],
     ["session/model-controls.ts", patches.patchModelControlsLunaPriority],
     ["modes/settings.ts", patches.patchSettingsSchemaAttachmentPreview],
@@ -72,8 +68,10 @@ export function runPatchRoutes(ctx) {
     ["ui/styles/messages/summary.ts", patches.patchSummaryDividerRule],
     ["ui/styles/messages/user.ts", patches.patchUserMessageImages],
     ["ui/styles/status/top.ts", patches.patchStatusTop],
+    ["ui/styles/status/status-line.ts", patches.patchStatusNarrowLabels],
     ["ui/styles/composer/shapes.ts", patches.patchComposerShapes],
     ["ui/composer/chips.tsx", patches.patchComposerChipsPreviewSize],
+    ["ui/composer/composer.tsx", patches.patchComposerChipBandRows],
     ["ui/styles/composer/chips.ts", patches.patchComposerChipsPreviewStyle],
     ["modes/interactive-mode.ts", patches.patchAttachmentChipsGeometry],
     ["modes/magic-keywords.ts", patches.patchMagicKeywords],

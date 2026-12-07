@@ -63,6 +63,105 @@ export function createUserMessageImagePatches({ replaceAny }) {
 	return { rows };
 }`;
 
+  // 19.3.0 moved OSC 133 prompt zones to the block's `historyMark` and
+  // renamed emergencyRow() to firstContentRow(), which returns an index.
+  const paintUser1930 = `function paintUser(node: UiNode, cx: PaintContext): Block {
+	const theme = cx.theme;
+	const prompt = node.children().find(child => child.kind === "md");
+	if (!prompt) return EMPTY_BLOCK;
+	const rows = bubbleRows(cx, prompt, cx.width);
+	if (rows.length === 0) return EMPTY_BLOCK;
+	if (cx.height === 1) return { rows: [rows[firstContentRow(rows)]!] };
+	const term = termOf<UserTerm>(node);
+	if (term.steered || term.reaction !== undefined) {
+		const marker = term.steered ? theme.fg("accent", "*") : "";
+		const emoji = term.reaction ?? "";
+		const gap = Math.max(0, cx.width - 2 - visibleWidth(marker) - visibleWidth(emoji));
+		rows[0] = fillRow(theme, BG, \` \${marker}\${" ".repeat(gap)}\${emoji}\`, cx.width);
+	}
+	return term.zones
+		? {
+				rows,
+				historyMark: {
+					key: term.zoneKey ?? node,
+					row: firstContentRow(rows),
+					before: ZONE_START,
+					after: ZONE_CLOSE,
+				},
+			}
+		: { rows };
+}`;
+
+  // 19.4.8 draws the image strip natively, under the bubble; only the
+  // placement changes here (the gallery moves above the bubble).
+  const paintUser1948 = `function paintUser(node: UiNode, cx: PaintContext): Block {
+	const theme = cx.theme;
+	const prompt = node.children().find(child => child.kind === "md");
+	if (!prompt) return EMPTY_BLOCK;
+	const rows = bubbleRows(cx, prompt, cx.width);
+	if (rows.length === 0) return EMPTY_BLOCK;
+	if (cx.height === 1) return { rows: [rows[firstContentRow(rows)]!] };
+	const term = termOf<UserTerm>(node);
+	if (term.steered || term.reaction !== undefined) {
+		const marker = term.steered ? theme.fg("accent", "*") : "";
+		const emoji = term.reaction ?? "";
+		const gap = Math.max(0, cx.width - 2 - visibleWidth(marker) - visibleWidth(emoji));
+		rows[0] = fillRow(theme, BG, \` \${marker}\${" ".repeat(gap)}\${emoji}\`, cx.width);
+	}
+	// Images sit under the bubble, after the prompt mark's row: their rows keep the exact shape the
+	// image protocol needs. One under another: a \`row\` sizes children by visible width, and an image
+	// row's is all escapes.
+	const strip = cx.images && node.children().find(child => roleOf(child) === "omp.user.images");
+	for (const image of strip ? strip.children() : []) rows.push("", ...cx.paint(image, cx.width).rows);
+	return term.zones
+		? {
+				rows,
+				historyMark: {
+					key: term.zoneKey ?? node,
+					row: firstContentRow(rows),
+					before: ZONE_START,
+					after: ZONE_CLOSE,
+				},
+			}
+		: { rows };
+}`;
+
+  const newPaintUser1930 = `function paintUser(node: UiNode, cx: PaintContext): Block {
+	const theme = cx.theme;
+	const prompt = node.children().find(child => child.kind === "md");
+	const bubble = prompt ? bubbleRows(cx, prompt, cx.width) : [];
+	if (cx.height === 1) {
+		if (bubble.length > 0) return { rows: [bubble[firstContentRow(bubble)]!] };
+		const pictures = attachmentRows(cx, node);
+		return pictures.length > 0 ? { rows: [pictures[0]!] } : EMPTY_BLOCK;
+	}
+	const pictures = attachmentRows(cx, node);
+	if (bubble.length === 0 && pictures.length === 0) return EMPTY_BLOCK;
+	const rows = [...pictures, ...bubble];
+	const top = pictures.length;
+	const term = termOf<UserTerm>(node);
+	if (term.steered || term.reaction !== undefined) {
+		const marker = term.steered ? theme.fg("accent", "*") : "";
+		const emoji = term.reaction ?? "";
+		const gap = Math.max(0, cx.width - 2 - visibleWidth(marker) - visibleWidth(emoji));
+		const badge = fillRow(theme, BG, \` \${marker}\${" ".repeat(gap)}\${emoji}\`, cx.width);
+		if (bubble.length > 0) rows[top] = badge;
+		else rows.push(badge);
+	}
+	if (term.zones && bubble.length > 0) {
+		return {
+			rows,
+			historyMark: {
+				key: term.zoneKey ?? node,
+				row: top + firstContentRow(bubble),
+				before: ZONE_START,
+				after: ZONE_CLOSE,
+			},
+		};
+	}
+	return { rows };
+}`;
+
   function patchUserMessageImages(content) {
     let out = replaceAny(
       content,
@@ -90,7 +189,11 @@ import { styledText } from "@oh-my-pi/pi-tui/term/painters/layout";`,
 
     out = replaceAny(
       out,
-      [` * - Tools and thumbnails are native-only.`],
+      [
+        ` * - Tools and thumbnails are native-only.`,
+        ` * - Tools are native-only. Attached images draw under the bubble, after the
+ *   row the prompt mark is on, where the terminal draws images.`,
+      ],
       ` * - Tools are native-only. Attached images draw above the bubble, one
  *   cell in and two cells narrower than the card; \`[Image #n]\` where the
  *   terminal draws no pictures.`,
@@ -136,14 +239,29 @@ function paintUser(node: UiNode, cx: PaintContext): Block {`,
       "user message attachment rows",
     ).content;
 
-    out = replaceAny(
+    if (out.includes(paintUser1948)) {
+      return replaceAny(
+        out,
+        [paintUser1948],
+        newPaintUser1930,
+        "user message paints attachments",
+      ).content;
+    }
+    if (out.includes(newPaintUser1930)) return out;
+    if (out.includes(paintUser1930)) {
+      return replaceAny(
+        out,
+        [paintUser1930],
+        newPaintUser1930,
+        "user message paints attachments",
+      ).content;
+    }
+    return replaceAny(
       out,
       [oldPaintUser],
       newPaintUser,
       "user message paints attachments",
     ).content;
-
-    return out;
   }
 
   return { patchUserMessageImages };

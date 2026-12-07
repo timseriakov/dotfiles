@@ -21,14 +21,14 @@ const source = `async function invokeBrowser(parameters, session) {\n\tconst par
 
 test("requires an explicit relay and target before any browser action", () => {
   const patched = patchBrowserRelayOnly(source, { replaceAny });
-  assert.match(patched, /parsed\.app\?\.relay !== true/);
-  assert.match(patched, /!parsed\.app\.target\?\.trim\(\)/);
+  assert.match(patched, /parsed\.app !== "relay"/);
+  assert.match(patched, /!parsed\.target\?\.trim\(\)/);
   assert.match(
     patched,
-    /resolveBrowserKind\(parsed, session\)\.kind !== "relay"/,
+    /\(await resolveBrowserKind\(parsed, session\)\)\.kind !== "relay"/,
   );
   assert.ok(
-    patched.indexOf("parsed.app?.relay !== true") <
+    patched.indexOf('parsed.app !== "relay"') <
       patched.indexOf("switch (parsed.action)"),
   );
 });

@@ -149,23 +149,21 @@ export function createInputSessionPatches(ctx) {
 
     r = insertAfter(
       out,
-      `function mintSessionId(): string {\n\treturn Bun.randomUUIDv7();\n}\n`,
+      `export function mintSessionId(): string {\n\treturn Bun.randomUUIDv7();\n}\n`,
       `\nfunction inferSessionIdFromPath(filePath: string): string | undefined {\n\tconst fileName = path.basename(filePath, ".jsonl");\n\tconst separator = fileName.lastIndexOf("_");\n\tconst candidate = separator >= 0 ? fileName.slice(separator + 1) : fileName;\n\treturn /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate)\n\t\t? candidate\n\t\t: undefined;\n}\n`,
       "session-manager infer id from session file path",
     );
     out = r.content;
 
+    // 19.4.3 made `#resetToNewSession` take the id from `options.sessionId`, so
+    // the recovery call is now what must hand it the id encoded in the path.
     r = replaceAny(
       out,
       [
-        `\t#resetToNewSession(options?: NewSessionOptions, forcedSessionFile?: string): string | undefined {\n\t\tthis.#diskTail = Promise.resolve();\n\t\tthis.#clearDiskError();\n\t\tthis.#sessionId = mintSessionId();`,
-        `\t#resetToNewSession(options?: NewSessionOptions, forcedSessionFile?: string): string | undefined {\n\t\tthis.#diskTail = Promise.resolve();\n\t\tthis.#clearDiskError();\n\t\tthis.#sessionId = forcedSessionFile ? inferSessionIdFromPath(forcedSessionFile) ?? mintSessionId() : mintSessionId();`,
-        `\t#resetToNewSession(options?: NewSessionOptions, forcedSessionFile?: string): string | undefined {\n\t\tthis.#diskTail = Promise.resolve();\n\t\tthis.#clearDiskError();\n\t\tthis.#reconcileSessionDirForFallback();\n\t\tthis.#sessionId = mintSessionId();`,
-        `\t#resetToNewSession(options?: NewSessionOptions, forcedSessionFile?: string): string | undefined {\n\t\tthis.#diskTail = Promise.resolve();\n\t\tthis.#clearDiskError();\n\t\tthis.#reconcileSessionDirForFallback();\n\t\tthis.#sessionId = forcedSessionFile ? inferSessionIdFromPath(forcedSessionFile) ?? mintSessionId() : mintSessionId();`,
-        `\t#resetToNewSession(options?: NewSessionOptions, forcedSessionFile?: string): string | undefined {\n\t\tthis.#diskTail = Promise.resolve();\n\t\tthis.#clearDiskError();\n\t\tthis.#expectedDiskSize = null;\n\t\tthis.#reconcileSessionDirForFallback();\n\t\tthis.#sessionId = mintSessionId();`,
-        `\t#resetToNewSession(options?: NewSessionOptions, forcedSessionFile?: string): string | undefined {\n\t\tthis.#diskTail = Promise.resolve();\n\t\tthis.#clearDiskError();\n\t\tthis.#expectedDiskSize = null;\n\t\tthis.#reconcileSessionDirForFallback();\n\t\tif (options?.sessionDir && this.#persist) {\n\t\t\tthis.#sessionDir = path.resolve(options.sessionDir);\n\t\t\tthis.#storage.ensureDirSync(this.#sessionDir);\n\t\t}\n\t\tthis.#sessionId = mintSessionId();`,
+        `\t\t\tthis.#resetToNewSession(options?.newSession, resolvedSessionFile);\n`,
+        `\t\t\tthis.#resetToNewSession({ ...options?.newSession, sessionId: options?.newSession?.sessionId ?? inferSessionIdFromPath(resolvedSessionFile) }, resolvedSessionFile);\n`,
       ],
-      `\t#resetToNewSession(options?: NewSessionOptions, forcedSessionFile?: string): string | undefined {\n\t\tthis.#diskTail = Promise.resolve();\n\t\tthis.#clearDiskError();\n\t\tthis.#expectedDiskSize = null;\n\t\tthis.#reconcileSessionDirForFallback();\n\t\tif (options?.sessionDir && this.#persist) {\n\t\t\tthis.#sessionDir = path.resolve(options.sessionDir);\n\t\t\tthis.#storage.ensureDirSync(this.#sessionDir);\n\t\t}\n\t\tthis.#sessionId = forcedSessionFile ? inferSessionIdFromPath(forcedSessionFile) ?? mintSessionId() : mintSessionId();`,
+      `\t\t\tthis.#resetToNewSession({ ...options?.newSession, sessionId: options?.newSession?.sessionId ?? inferSessionIdFromPath(resolvedSessionFile) }, resolvedSessionFile);\n`,
       "session-manager recovery keeps path id",
     );
     out = r.content;
@@ -204,10 +202,11 @@ export function createInputSessionPatches(ctx) {
       [
         `\t\tconst stat = fs.statSync(sessionFile, { throwIfNoEntry: false });\n\t\tconst exists = stat?.isFile() === true;\n\t\t// A materialized target resumes normally; a missing target is honored only\n\t\t// for a fresh \`/new\` boundary (never-written lazy session).\n\t\tif (exists || fresh) return { cwd: breadcrumbCwd, sessionFile, exists, fresh };`,
         `\t\tconst stat = fs.statSync(sessionFile, { throwIfNoEntry: false });\n\t\tconst exists = stat?.isFile() === true;\n\t\t// A materialized target resumes normally; a missing target is honored only\n\t\t// for a never-written lazy fresh-session boundary.\n\t\tif (exists || fresh) return { cwd: breadcrumbCwd, sessionFile, exists, fresh };`,
+        // Earlier builds of this patch dropped `cwdIdentity`; re-patching must restore it.
         `\t\tconst stat = fs.statSync(sessionFile, { throwIfNoEntry: false });\n\t\tconst exists = stat?.isFile() === true;\n\t\tconst breadcrumbStat = fs.statSync(breadcrumbFile, { throwIfNoEntry: false });\n\t\tconst freshIsRecent =\n\t\t\tfresh && breadcrumbStat?.isFile() === true && Date.now() - breadcrumbStat.mtimeMs < 5 * 60_000;\n\t\t// A materialized target resumes normally; a missing fresh target is honored\n\t\t// only briefly, so stale fresh breadcrumbs cannot hide older sessions forever.\n\t\tif (exists || freshIsRecent) return { cwd: breadcrumbCwd, sessionFile, exists, fresh };`,
         `\t\tconst stat = fs.statSync(sessionFile, { throwIfNoEntry: false });\n\t\tconst exists = stat?.isFile() === true;\n\t\t// A materialized target resumes normally; a missing target is honored only\n\t\t// for a never-written lazy fresh-session boundary.\n\t\tif (exists || fresh) return { cwd: breadcrumbCwd, sessionFile, exists, fresh, cwdIdentity };`,
       ],
-      `\t\tconst stat = fs.statSync(sessionFile, { throwIfNoEntry: false });\n\t\tconst exists = stat?.isFile() === true;\n\t\tconst breadcrumbStat = fs.statSync(breadcrumbFile, { throwIfNoEntry: false });\n\t\tconst freshIsRecent =\n\t\t\tfresh && breadcrumbStat?.isFile() === true && Date.now() - breadcrumbStat.mtimeMs < 5 * 60_000;\n\t\t// A materialized target resumes normally; a missing fresh target is honored\n\t\t// only briefly, so stale fresh breadcrumbs cannot hide older sessions forever.\n\t\tif (exists || freshIsRecent) return { cwd: breadcrumbCwd, sessionFile, exists, fresh };`,
+      `\t\tconst stat = fs.statSync(sessionFile, { throwIfNoEntry: false });\n\t\tconst exists = stat?.isFile() === true;\n\t\tconst breadcrumbStat = fs.statSync(breadcrumbFile, { throwIfNoEntry: false });\n\t\tconst freshIsRecent =\n\t\t\tfresh && breadcrumbStat?.isFile() === true && Date.now() - breadcrumbStat.mtimeMs < 5 * 60_000;\n\t\t// A materialized target resumes normally; a missing fresh target is honored\n\t\t// only briefly, so stale fresh breadcrumbs cannot hide older sessions forever.\n\t\tif (exists || freshIsRecent) return { cwd: breadcrumbCwd, sessionFile, exists, fresh, cwdIdentity };`,
       "session-paths stale fresh breadcrumb expiry",
     );
     out = r.content;
@@ -228,9 +227,13 @@ export function createInputSessionPatches(ctx) {
   }
 
   function patchComposerPredictionSlashGate(content) {
+    // 19.4.0 also skips the eval runtime snapshot appended after a resume.
+    const predictionAnchor194 = `function predictionAnchor(session: AgentViewSession): AgentMessage | undefined {\n\tconst messages = session.messages;\n\tfor (let i = messages.length - 1; i >= 0; i--) {\n\t\tconst message = messages[i];\n\t\tif (isAdvisorCard(message) || isExcludedFromContext(message) || isEvalStateContext(message)) continue;\n\t\treturn message;\n\t}\n\treturn undefined;\n}\n`;
     let out = insertAfter(
       content,
-      `function predictionAnchor(session: AgentViewSession): AgentMessage | undefined {\n\tconst messages = session.messages;\n\tfor (let i = messages.length - 1; i >= 0; i--) {\n\t\tconst message = messages[i];\n\t\tif (isAdvisorCard(message) || isExcludedFromContext(message)) continue;\n\t\treturn message;\n\t}\n\treturn undefined;\n}\n`,
+      content.includes(predictionAnchor194)
+        ? predictionAnchor194
+        : `function predictionAnchor(session: AgentViewSession): AgentMessage | undefined {\n\tconst messages = session.messages;\n\tfor (let i = messages.length - 1; i >= 0; i--) {\n\t\tconst message = messages[i];\n\t\tif (isAdvisorCard(message) || isExcludedFromContext(message)) continue;\n\t\treturn message;\n\t}\n\treturn undefined;\n}\n`,
       `\n/** Slash-command input (its arguments and paths included) never shows a model prediction. */\nfunction isSlashCommandDraft(text: string): boolean {\n\treturn text.trimStart().startsWith("/");\n}\n`,
       "composer prediction slash draft helper",
     ).content;

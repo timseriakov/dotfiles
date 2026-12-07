@@ -119,3 +119,103 @@ test("image-only prompts and one-row allocations keep their pictures", () => {
     /return pictures\.length > 0 \? \{ rows: \[pictures\[0\]!\] \} : EMPTY_BLOCK;/,
   );
 });
+
+test("19.3 historyMark zones move below the image gallery", () => {
+  const paint1930 = `function paintUser(node: UiNode, cx: PaintContext): Block {
+	const theme = cx.theme;
+	const prompt = node.children().find(child => child.kind === "md");
+	if (!prompt) return EMPTY_BLOCK;
+	const rows = bubbleRows(cx, prompt, cx.width);
+	if (rows.length === 0) return EMPTY_BLOCK;
+	if (cx.height === 1) return { rows: [rows[firstContentRow(rows)]!] };
+	const term = termOf<UserTerm>(node);
+	if (term.steered || term.reaction !== undefined) {
+		const marker = term.steered ? theme.fg("accent", "*") : "";
+		const emoji = term.reaction ?? "";
+		const gap = Math.max(0, cx.width - 2 - visibleWidth(marker) - visibleWidth(emoji));
+		rows[0] = fillRow(theme, BG, \` \${marker}\${" ".repeat(gap)}\${emoji}\`, cx.width);
+	}
+	return term.zones
+		? {
+				rows,
+				historyMark: {
+					key: term.zoneKey ?? node,
+					row: firstContentRow(rows),
+					before: ZONE_START,
+					after: ZONE_CLOSE,
+				},
+			}
+		: { rows };
+}
+`;
+  const source1930 =
+    source.slice(0, source.indexOf("function paintUser")) + paint1930;
+  const patched = patch.patchUserMessageImages(source1930);
+
+  assert.match(patched, /row: top \+ firstContentRow\(bubble\),/);
+  assert.match(patched, /historyMark: \{/);
+  assert.doesNotMatch(patched, /emergencyRow/);
+  assert.equal(patch.patchUserMessageImages(patched), patched);
+});
+
+test("19.4 native image strip moves above the bubble", () => {
+  const paint1948 = `function paintUser(node: UiNode, cx: PaintContext): Block {
+	const theme = cx.theme;
+	const prompt = node.children().find(child => child.kind === "md");
+	if (!prompt) return EMPTY_BLOCK;
+	const rows = bubbleRows(cx, prompt, cx.width);
+	if (rows.length === 0) return EMPTY_BLOCK;
+	if (cx.height === 1) return { rows: [rows[firstContentRow(rows)]!] };
+	const term = termOf<UserTerm>(node);
+	if (term.steered || term.reaction !== undefined) {
+		const marker = term.steered ? theme.fg("accent", "*") : "";
+		const emoji = term.reaction ?? "";
+		const gap = Math.max(0, cx.width - 2 - visibleWidth(marker) - visibleWidth(emoji));
+		rows[0] = fillRow(theme, BG, \` \${marker}\${" ".repeat(gap)}\${emoji}\`, cx.width);
+	}
+	// Images sit under the bubble, after the prompt mark's row: their rows keep the exact shape the
+	// image protocol needs. One under another: a \`row\` sizes children by visible width, and an image
+	// row's is all escapes.
+	const strip = cx.images && node.children().find(child => roleOf(child) === "omp.user.images");
+	for (const image of strip ? strip.children() : []) rows.push("", ...cx.paint(image, cx.width).rows);
+	return term.zones
+		? {
+				rows,
+				historyMark: {
+					key: term.zoneKey ?? node,
+					row: firstContentRow(rows),
+					before: ZONE_START,
+					after: ZONE_CLOSE,
+				},
+			}
+		: { rows };
+}
+`;
+  const source1948 = `/**
+ * \`omp.user\` cards: the user's prompt as a filled bubble.
+ *
+ * - Tools are native-only. Attached images draw under the bubble, after the
+ *   row the prompt mark is on, where the terminal draws images.
+ * - An empty prompt draws nothing.
+ */
+import type { UiNode } from "@oh-my-pi/pi-tui";
+import { type Block, defineRolePainter, EMPTY_BLOCK, type PaintContext, roleOf } from "@oh-my-pi/pi-tui/term/paint";
+import { styledText } from "@oh-my-pi/pi-tui/term/painters/layout";
+import { fileLink } from "../tools/file-common";
+
+${paint1948}`;
+  const patched = patch.patchUserMessageImages(source1948);
+
+  assert.match(
+    patched,
+    /Attached images draw above the bubble, one\n \*   cell in/,
+  );
+  assert.doesNotMatch(patched, /Images sit under the bubble/);
+  assert.doesNotMatch(patched, /const strip = cx\.images/);
+  assert.match(
+    patched,
+    /function attachmentRows\(cx: PaintContext, node: UiNode\)/,
+  );
+  assert.match(patched, /row: top \+ firstContentRow\(bubble\),/);
+  assert.equal(patch.patchUserMessageImages(patched), patched);
+});

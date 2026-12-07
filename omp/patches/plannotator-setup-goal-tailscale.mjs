@@ -71,13 +71,13 @@ export function patchSetupGoalTailnetSources({ cli, goalSetup }) {
       "setup-goal removes only a route it still owns",
     ],
     [
-      "async function handleTailscaleReady(port: number): Promise<void> {",
-      "async function handleTailscaleReady(port: number): Promise<string> {",
+      "async function handleTailscaleReady(port: number, guide?: string): Promise<void> {",
+      "async function handleTailscaleReady(port: number, guide?: string): Promise<string> {",
       "return native tailnet URL",
     ],
     [
-      "  await announceTailscaleSession(url, port);\n}",
-      "  await announceTailscaleSession(url, port);\n  return url;\n}",
+      "  await announceTailscaleSession(reviewReaderUrl(url, guide), port);\n}",
+      "  await announceTailscaleSession(reviewReaderUrl(url, guide), port);\n  return url;\n}",
       "native tailnet URL after announcement",
     ],
     [

@@ -20,17 +20,23 @@ import type { ChipCardTerm } from "../styles/composer/chips";
 /** Lines of a text chip's preview. */
 const PREVIEW_LINES = 4;
 
-function card(atom: Atom & { kind: "paste" | "image" | "video" }, attachment?: CardAttachment): JSXNode {
-	const link = attachment?.link;
+function preview(spans: readonly TspSpan[]): TspSpan[] {
+	const out: TspSpan[] = [];
+	let lines = PREVIEW_LINES;
+	return out;
+}
+
+function card(atom: PositionedAttachment, attachment?: CardAttachment): JSXNode {
+	const { data } = atom;
 	return (
 		<card>
-			{atom.kind === "paste" ? (
+			{data.type === "paste" ? (
 				<text
-					spans={[{ s: "muted", t: content.split("\n", PREVIEW_LINES).join("\n") }]}
+					spans={preview(spans).map(span => (span.s ? span : { ...span, s: "muted" }))}
 					wrap="none"
 					lines={PREVIEW_LINES}
 				/>
-			) : atom.image ? (
+			) : data.image ? (
 				<image
 					max={{ w: "12ch", h: "4lines" }}
 				/>
@@ -44,6 +50,8 @@ const stylesSource = String.raw`import { fileLink } from "../tools/file-common";
 
 const INNER_COLS = 12;
 const INNER_ROWS = 4;
+/** Rows a chip card band paints: the 12×4 card interior plus its top and bottom borders. */
+export const CHIP_BAND_ROWS = INNER_ROWS + 2;
 const CARD_GAP = 2;
 
 function paintCard(node: UiNode, cx: PaintContext): string[] {
@@ -54,6 +62,13 @@ function paintCard(node: UiNode, cx: PaintContext): string[] {
 function paintChips(node: UiNode, cx: PaintContext): Block {
 	const cards = node.children();
 	return { rows: [] };
+}
+`;
+
+const composerSource = String.raw`import { CHIP_BAND_ROWS } from "../styles/composer/chips";
+
+class Composer {
+	readonly chipsBandRows = computed(() => (this.chips().length > 0 ? CHIP_BAND_ROWS : 0));
 }
 `;
 
@@ -69,9 +84,21 @@ test("composer chips read images.attachmentPreviewWidth/Height", () => {
     patched.includes("max={{ w: `${cols}ch`, h: `${rows}lines` }}"),
     "image max follows the configured card size",
   );
-  assert.match(patched, /content\.split\("\\n", rows\)/);
-  assert.doesNotMatch(patched, /PREVIEW_LINES/);
+  assert.match(patched, /preview\(spans, rows\)/);
+  assert.match(patched, /lines=\{rows\}/);
   assert.equal(patches.patchComposerChipsPreviewSize(patched), patched);
+});
+
+test("composer chip band reserves the configured height", () => {
+  const patched = patches.patchComposerChipBandRows(composerSource);
+
+  assert.match(patched, /import \{ chipBandRows \}/);
+  assert.match(patched, /chipsBandRows\(\): number \{/);
+  assert.match(
+    patched,
+    /return this\.chips\(\)\.length > 0 \? chipBandRows\(\) : 0;/,
+  );
+  assert.equal(patches.patchComposerChipBandRows(patched), patched);
 });
 
 test("chip painter uses the configured card size and falls back when settings are unavailable", () => {
@@ -80,10 +107,12 @@ test("chip painter uses the configured card size and falls back when settings ar
   assert.match(patched, /import \{ isSettingsInitialized, settings \}/);
   assert.match(patched, /let INNER_COLS = 12;/);
   assert.match(patched, /let INNER_ROWS = 4;/);
+  assert.doesNotMatch(patched, /export const CHIP_BAND_ROWS/);
   assert.match(patched, /cfgImagesAttachmentPreviewWidth\.get\(settings\)/);
   assert.match(patched, /cfgImagesAttachmentPreviewHeight\.get\(settings\)/);
   assert.match(patched, /if \(!isSettingsInitialized\(\)\) return;/);
   assert.match(patched, /export function attachmentPreviewSize\(\)/);
+  assert.match(patched, /export function chipBandRows\(\)/);
   assert.match(
     patched,
     /function paintCard[\s\S]*?\n\trefreshPreviewSize\(\);/,

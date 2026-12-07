@@ -267,3 +267,19 @@ test("composer predictions stay off slash-command and path drafts", () => {
     patched,
   );
 });
+
+test("session path expiry keeps the breadcrumb cwd identity", () => {
+  const pristine = `\t\tconst stat = fs.statSync(sessionFile, { throwIfNoEntry: false });\n\t\tconst exists = stat?.isFile() === true;\n\t\t// A materialized target resumes normally; a missing target is honored only\n\t\t// for a never-written lazy fresh-session boundary.\n\t\tif (exists || fresh) return { cwd: breadcrumbCwd, sessionFile, exists, fresh, cwdIdentity };`;
+  // Source already patched by an earlier build that dropped cwdIdentity.
+  const legacyPatched = `\t\tconst stat = fs.statSync(sessionFile, { throwIfNoEntry: false });\n\t\tconst exists = stat?.isFile() === true;\n\t\tconst breadcrumbStat = fs.statSync(breadcrumbFile, { throwIfNoEntry: false });\n\t\tconst freshIsRecent =\n\t\t\tfresh && breadcrumbStat?.isFile() === true && Date.now() - breadcrumbStat.mtimeMs < 5 * 60_000;\n\t\t// A materialized target resumes normally; a missing fresh target is honored\n\t\t// only briefly, so stale fresh breadcrumbs cannot hide older sessions forever.\n\t\tif (exists || freshIsRecent) return { cwd: breadcrumbCwd, sessionFile, exists, fresh };`;
+
+  for (const source of [pristine, legacyPatched]) {
+    const patched = slashGatePatches.patchSessionPaths(source);
+    assert.match(patched, /const freshIsRecent =/);
+    assert.match(
+      patched,
+      /if \(exists \|\| freshIsRecent\) return \{ cwd: breadcrumbCwd, sessionFile, exists, fresh, cwdIdentity \};/,
+    );
+    assert.equal(slashGatePatches.patchSessionPaths(patched), patched);
+  }
+});

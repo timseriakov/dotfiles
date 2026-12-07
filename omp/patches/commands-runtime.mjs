@@ -28,7 +28,8 @@ export function createCommandRuntimePatches(ctx) {
   }
 
   function patchExpandedBtwDispatch(content) {
-    const importAnchor = `import { parseSlashCommand, parseSubcommand } from "../../slash-commands/helpers/parse";`;
+    // 19.4.1 replaced the parse/parseSubcommand import with the extensibility import.
+    const importAnchor = `import { parseFileSlashInvocation, renderFileSlashCommand } from "../../extensibility/slash-commands";`;
     let out = insertAfter(
       content,
       importAnchor,
@@ -150,6 +151,17 @@ export function createCommandRuntimePatches(ctx) {
 \t\tbeginStartupComposer({ version: VERSION });
 \t\tstopStartupComposer = stopPendingStartupComposer;
 \t}`;
+    const prepaint1930 = `\t\tprocess.stdout.isTTY === true &&\n\t\t(await beginPrepaint(resolvedArgv))\n\t) {`;
+    const prepaint1930Disabled = `\t\tprocess.stdout.isTTY === true &&\n\t\tfalse && (await beginPrepaint(resolvedArgv))\n\t) {`;
+    if (content.includes(prepaint1930Disabled)) return content;
+    if (content.includes(prepaint1930)) {
+      return replaceOnce(
+        content,
+        prepaint1930,
+        prepaint1930Disabled,
+        "disable startup prepaint composer",
+      ).content;
+    }
     return replaceAny(
       content,
       [block, blockWithSafeFlags, blockWithSafeArgv],
@@ -281,43 +293,6 @@ export function createCommandRuntimePatches(ctx) {
     return out;
   }
 
-  function patchSessionTools(content) {
-    const alternatives = [
-      `		this.#host.emitNotice(
-			"info",
-			after
-				? \`inspect_image is now available: \${modelName} has no native image input.\`
-				: \`inspect_image is now hidden: \${modelName} supports image input natively. Override with /vision on.\`,
-			"vision",
-		);`,
-      `		const model = this.#host.model();
-		const modelName = model ? formatModelString(model) : "the current model";
-		this.#host.emitNotice(
-			"info",
-			after
-				? \`inspect_image is now available: \${modelName} has no native image input.\`
-				: \`inspect_image is now hidden: \${modelName} supports image input natively. Override with /vision on.\`,
-			"vision",
-		);`,
-      `			this.#host.emitNotice(
-				"info",
-				after
-					? \`inspect_image is now available: \${modelName} has no native image input.\`
-					: \`inspect_image is now hidden: \${modelName} supports image input natively. Override with /vision on.\`,
-				"vision",
-			);`,
-    ];
-    if (!alternatives.some((anchor) => content.includes(anchor)))
-      return content;
-    return replaceAny(
-      content,
-      alternatives,
-      `		// dotfiles patch: avoid noisy vision flip notices.
-		return;`,
-      "suppress inspect_image flip notice",
-    ).content;
-  }
-
   function patchTuiOverlayFocus(content) {
     const current = `		if (topVisibleOverlay && !isOverlayFocusTarget(topVisibleOverlay.component, component)) {
 			const currentFocus = this.#focusedComponent;
@@ -351,7 +326,6 @@ export function createCommandRuntimePatches(ctx) {
     patchExtensionLoader,
     patchDiscoveryHelpers,
     patchLegacyModelRuntime,
-    patchSessionTools,
     patchTuiOverlayFocus,
     patchCliStartupPrepaint,
   };

@@ -41,12 +41,30 @@ export function createStatusBandPatches(ctx) {
       '\tconst labels = { insert: "I", normal: "N", visual: "V", "visual-line": "VL", replace: "R" };',
       "status vim compact labels",
     ).content;
-    out = replaceOnce(
-      out,
-      '\tconst pieces: LookPiece[] = [\n\t\tthinking.length > 0 && compact ? { ...thinking[0], lead: true, space: "after" } : { icon: "model", s: look },\n\t\t{ t: name, s: look },\n\t];\n\tconst spans: TspSpan[] = [span(name, native)];',
-      '\tconst pieces: LookPiece[] = [\n\t\t{ t: "via ", s: "text" },\n\t\tthinking.length > 0 && compact ? { ...thinking[0], lead: true, space: "after" } : { icon: "model", s: look },\n\t\t{ t: name, s: look },\n\t];\n\tconst spans: TspSpan[] = [span("via ", "text"), span(name, native)];',
-      "status model via prefix",
-    ).content;
+    const modelPieces1930 = `\tconst pieces: LookPiece[] = [];\n\tif (thinking.length > 0 && compact) {\n\t\tconst resolved = facts.autoThinking ? facts.autoResolvedLevel : undefined;`;
+    if (out.includes('{ t: "via ", s: "text" }')) {
+      // Already patched.
+    } else if (out.includes(modelPieces1930)) {
+      out = replaceOnce(
+        out,
+        modelPieces1930,
+        `\tconst pieces: LookPiece[] = [{ t: "via ", s: "text" }];\n\tif (thinking.length > 0 && compact) {\n\t\tconst resolved = facts.autoThinking ? facts.autoResolvedLevel : undefined;`,
+        "status model via prefix",
+      ).content;
+      out = replaceOnce(
+        out,
+        "\tconst spans: TspSpan[] = [span(name, native)];",
+        '\tconst spans: TspSpan[] = [span("via ", "text"), span(name, native)];',
+        "status model via prefix",
+      ).content;
+    } else {
+      out = replaceOnce(
+        out,
+        '\tconst pieces: LookPiece[] = [\n\t\tthinking.length > 0 && compact ? { ...thinking[0], lead: true, space: "after" } : { icon: "model", s: look },\n\t\t{ t: name, s: look },\n\t];\n\tconst spans: TspSpan[] = [span(name, native)];',
+        '\tconst pieces: LookPiece[] = [\n\t\t{ t: "via ", s: "text" },\n\t\tthinking.length > 0 && compact ? { ...thinking[0], lead: true, space: "after" } : { icon: "model", s: look },\n\t\t{ t: name, s: look },\n\t];\n\tconst spans: TspSpan[] = [span("via ", "text"), span(name, native)];',
+        "status model via prefix",
+      ).content;
+    }
     out = replaceOnce(
       out,
       'function contextSeg(input: SegInput): SegView {\n\tconst { facts } = input;\n\tconst { percent, window, tokens } = facts.context;\n\tconst level = contextLevel(percent ?? 0, window);\n\tconst color = contextColor(level);\n\tconst text = percent === null && window > 0 ? formatNumber(window) : formatContextUsage(percent, window, tokens);\n\tconst spans: TspSpan[] = [span(text, color)];\n\tconst pieces: LookPiece[] = [{ icon: "context" }, { t: text, s: color }];\n\tif (facts.autoCompact) {\n\t\tconst speculation = facts.speculation ?? "idle";\n\t\tconst lit = speculation !== "idle";\n\t\tpieces.push({ icon: "auto", s: lit ? lookAccent(input, "accent") : color, space: "before", bare: true });\n\t\tconst auto: TspSpan = { t: ` ${glyph(input, "icon.auto")}`, s: lit ? nativeAccent(input, "accent") : color };\n\t\tspans.push(speculation === "running" ? { ...auto, fx: "pulse" } : auto);\n\t}\n\treturn view(input, spans, pieces, "context", contextTone(level));\n}',
@@ -54,6 +72,15 @@ export function createStatusBandPatches(ctx) {
       "status context plain text",
     ).content;
     return out;
+  }
+
+  function patchStatusNarrowLabels(content) {
+    return replaceOnce(
+      content,
+      "\tconst row = new LookPainter(cx, look.title).row(look, cx.width);",
+      '\tconst narrow = cx.width <= 80;\n\tconst pieces = narrow ? look.pieces.filter(piece =>\n\t\t!(node.key() === "model" && "t" in piece && piece.t === "via ") &&\n\t\t!(node.key() === "git" && "icon" in piece && piece.icon === "branch")\n\t) : look.pieces;\n\tconst row = new LookPainter(cx, look.title).row({ ...look, pieces }, cx.width);',
+      "status narrow model and branch labels",
+    ).content;
   }
 
   function patchStatusFit(content) {
@@ -217,6 +244,7 @@ export function createStatusBandPatches(ctx) {
     patchQuietWelcomeStartup,
     patchWelcomeFrame,
     patchStatusFit,
+    patchStatusNarrowLabels,
     patchStatusPriorities,
     patchSessionNameColor,
     patchStatusLineTypes,

@@ -29,7 +29,6 @@ function insertAfter(content, anchor, insertion, label) {
 }
 
 const patches = createFocusedSubagentAdvisorPatch({ insertAfter, replaceOnce });
-const controllerSource = `const FOCUSED_VIEW_COMMANDS: Record<string, (args: string) => boolean> = {\n\tbtw: () => true,\n};`;
 const commandSource = `		name: "advisor",
 		getTuiAutocompleteDescription: runtime => {
 			const stats = runtime.ctx.session.getAdvisorStats();
@@ -49,26 +48,6 @@ const commandSource = `		name: "advisor",
 			if (verb === "status") await runtime.ctx.handleAdvisorStatusCommand();
 		},`;
 
-test("focused subagent accepts only Advisor toggle/on/off forms", () => {
-  const patched =
-    patches.patchFocusedSubagentAdvisorController(controllerSource);
-  const entry = patched.match(/\tadvisor: args => \{[\s\S]*?\n\t\},/)?.[0];
-  assert.ok(entry, "focused-view command table should contain Advisor entry");
-  const accepts = new Function(
-    "parseSubcommand",
-    `return ({${entry}}).advisor`,
-  )((args) => {
-    const [verb, ...rest] = args.trim().split(/\s+/).filter(Boolean);
-    return { verb: verb || undefined, rest: rest.join(" ") };
-  });
-
-  for (const args of ["", "toggle", "on", "off"])
-    assert.equal(accepts(args), true, args);
-  for (const args of ["status", "dump", "configure", "model"])
-    assert.equal(accepts(args), false, args);
-  assert.equal(patches.patchFocusedSubagentAdvisorController(patched), patched);
-});
-
 test("TUI Advisor controls target the viewed session, leaving main-mode handler unchanged", () => {
   const patched = patches.patchFocusedSubagentAdvisorCommand(commandSource);
 
@@ -86,5 +65,42 @@ test("TUI Advisor controls target the viewed session, leaving main-mode handler 
     patched,
     /if \(verb === "status"\) await runtime\.ctx\.handleAdvisorStatusCommand\(\)/,
   );
+  assert.equal(patches.patchFocusedSubagentAdvisorCommand(patched), patched);
+});
+
+test("19.3 enableAdvisor toggles the viewed session", () => {
+  const commandSource1930 = `		name: "advisor",
+		getTuiAutocompleteDescription: runtime => {
+			const stats = runtime.ctx.session.getAdvisorStats();
+			return stats.active ? "on" : "off";
+		},
+		handleTui: async (command, runtime) => {
+			const { verb, rest } = parseSubcommand(command.args);
+			if (!verb || verb === "toggle") {
+				const configured = !runtime.ctx.session.isAdvisorEnabled();
+				const active = configured
+					? await enableAdvisor(runtime.ctx.session, text => runtime.ctx.showWarning(text))
+					: runtime.ctx.session.setAdvisorEnabled(false);
+			}
+			if (verb === "on") {
+				const active = await enableAdvisor(runtime.ctx.session, text => runtime.ctx.showWarning(text));
+			}
+			if (verb === "off") {
+				runtime.ctx.session.setAdvisorEnabled(false);
+			}
+		},`;
+  const patched = patches.patchFocusedSubagentAdvisorCommand(commandSource1930);
+
+  assert.match(
+    patched,
+    /const stats = runtime\.ctx\.viewSession\.getAdvisorStats\(\)/,
+  );
+  assert.match(patched, /const target = runtime\.ctx\.viewSession;/);
+  assert.match(
+    patched,
+    /enableAdvisor\(target, text => runtime\.ctx\.showWarning\(text\)\)/,
+  );
+  assert.match(patched, /target\.setAdvisorEnabled\(false\)/);
+  assert.doesNotMatch(patched, /runtime\.ctx\.session/);
   assert.equal(patches.patchFocusedSubagentAdvisorCommand(patched), patched);
 });

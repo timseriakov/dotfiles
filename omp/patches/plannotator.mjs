@@ -200,9 +200,11 @@ export function patchPlannotatorAnnouncement(content, { replaceAny }) {
     out,
     [
       "if (!isRemoteSession()) return `${label} at ${url}.${tail}`;",
+      "if (!isRemoteSession()) return `${label} at ${url}\\n${tail.trimStart()}`;",
       "if (!isRemoteSession() || access?.localUrl) return `${label} at ${url}.${plannotatorTailnetAnnouncement(access)}${tail}`;",
+      "if (!isRemoteSession() || access?.localUrl) return `${label} at ${url}${plannotatorTailnetAnnouncement(access)}\\n${tail.trimStart()}`;",
     ],
-    "if (!isRemoteSession() || access?.localUrl) return `${label} at ${url}.${plannotatorTailnetAnnouncement(access)}${tail}`;",
+    "if (!isRemoteSession() || access?.localUrl) return `${label} at ${url}${plannotatorTailnetAnnouncement(access)}\\n${tail.trimStart()}`;",
     "show verified HTTPS or explicit fallback",
   ).content;
 }

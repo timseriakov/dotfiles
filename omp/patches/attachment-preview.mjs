@@ -20,43 +20,68 @@ export function createAttachmentPreviewPatches({ replaceAny }) {
     out = replaceAny(
       out,
       [
-        `/** Lines of a text chip's preview. */
-const PREVIEW_LINES = 4;`,
+        `function preview(spans: readonly TspSpan[]): TspSpan[] {
+\tconst out: TspSpan[] = [];
+\tlet lines = PREVIEW_LINES;`,
       ],
-      `/** Text chip preview lines follow the configured card height. */`,
-      "composer chips drop fixed preview lines",
+      `function preview(spans: readonly TspSpan[], limit = PREVIEW_LINES): TspSpan[] {
+\tconst out: TspSpan[] = [];
+\tlet lines = limit;`,
+      "text chip preview takes configured height",
     ).content;
 
     out = replaceAny(
       out,
       [
-        `function card(atom: Atom & { kind: "paste" | "image" | "video" }, attachment?: CardAttachment): JSXNode {
-	const link = attachment?.link;`,
+        `function card(atom: PositionedAttachment, attachment?: CardAttachment): JSXNode {
+\tconst { data } = atom;`,
       ],
-      `function card(atom: Atom & { kind: "paste" | "image" | "video" }, attachment?: CardAttachment): JSXNode {
-	const { cols, rows } = attachmentPreviewSize();
-	const link = attachment?.link;`,
+      `function card(atom: PositionedAttachment, attachment?: CardAttachment): JSXNode {
+\tconst { cols, rows } = attachmentPreviewSize();
+\tconst { data } = atom;`,
       "composer chips read configured preview size",
     ).content;
 
     out = replaceAny(
       out,
       [
-        `					spans={[{ s: "muted", t: content.split("\\n", PREVIEW_LINES).join("\\n") }]}
-					wrap="none"
-					lines={PREVIEW_LINES}`,
+        `\t\t\t\t\tspans={preview(spans).map(span => (span.s ? span : { ...span, s: "muted" }))}
+\t\t\t\t\twrap="none"
+\t\t\t\t\tlines={PREVIEW_LINES}`,
       ],
-      `					spans={[{ s: "muted", t: content.split("\\n", rows).join("\\n") }]}
-					wrap="none"
-					lines={rows}`,
+      `\t\t\t\t\tspans={preview(spans, rows).map(span => (span.s ? span : { ...span, s: "muted" }))}
+\t\t\t\t\twrap="none"
+\t\t\t\t\tlines={rows}`,
       "text chip preview follows configured height",
     ).content;
 
     return replaceAny(
       out,
-      [`					max={{ w: "12ch", h: "4lines" }}`],
-      `					max={{ w: \`\${cols}ch\`, h: \`\${rows}lines\` }}`,
+      [`\t\t\t\t\tmax={{ w: "12ch", h: "4lines" }}`],
+      `\t\t\t\t\tmax={{ w: \`\${cols}ch\`, h: \`\${rows}lines\` }}`,
       "image chip preview follows configured size",
+    ).content;
+  }
+
+  // 19.4.3 reserves the chip band height from CHIP_BAND_ROWS; the configured
+  // height has to reach that reader or the band paints outside its rows.
+  function patchComposerChipBandRows(content) {
+    let out = replaceAny(
+      content,
+      [`import { CHIP_BAND_ROWS } from "../styles/composer/chips";`],
+      `import { chipBandRows } from "../styles/composer/chips";`,
+      "composer chip band imports configured height",
+    ).content;
+
+    return replaceAny(
+      out,
+      [
+        `\treadonly chipsBandRows = computed(() => (this.chips().length > 0 ? CHIP_BAND_ROWS : 0));`,
+      ],
+      `\tchipsBandRows(): number {
+\t\treturn this.chips().length > 0 ? chipBandRows() : 0;
+\t}`,
+      "composer chip band reserves configured height",
     ).content;
   }
 
@@ -78,6 +103,8 @@ import {
       [
         `const INNER_COLS = 12;
 const INNER_ROWS = 4;
+/** Rows a chip card band paints: the 12×4 card interior plus its top and bottom borders. */
+export const CHIP_BAND_ROWS = INNER_ROWS + 2;
 const CARD_GAP = 2;`,
       ],
       `let INNER_COLS = 12;
@@ -97,6 +124,12 @@ function refreshPreviewSize(): void {
 export function attachmentPreviewSize(): { cols: number; rows: number } {
 	refreshPreviewSize();
 	return { cols: INNER_COLS, rows: INNER_ROWS };
+}
+
+/** Rows the chip band paints: the configured card height plus its borders. */
+export function chipBandRows(): number {
+	refreshPreviewSize();
+	return INNER_ROWS + 2;
 }`,
       "composer chip style reads configured preview size",
     ).content;
@@ -128,6 +161,7 @@ export function attachmentPreviewSize(): { cols: number; rows: number } {
 
   return {
     patchComposerChipsPreviewSize,
+    patchComposerChipBandRows,
     patchComposerChipsPreviewStyle,
   };
 }

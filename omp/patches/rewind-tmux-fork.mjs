@@ -83,6 +83,17 @@ export function createRewindTmuxForkPatches({
       '\tconst rewind = `${keyLabel(theme, "enter")} rewind`;\n\tconst forkHint = term.fork ? `  ${keyLabel(theme, "shift+enter")} fork in tmux` : "";\n',
       "rewind term fork hint",
     ).content;
+    if (out.includes("${rewind}${forkHint}")) return out;
+    const hints1930 =
+      '? `${steps}  ${rewind}  ${cancel} show all`\n\t\t: `${steps}  ${keyLabel(theme, "f")} filter  ${rewind}${earlier}  ${expandKeyLabel(theme)} expand  ${cancel} cancel`;';
+    if (out.includes(hints1930)) {
+      return replaceOnce(
+        out,
+        hints1930,
+        '? `${steps}  ${rewind}${forkHint}  ${cancel} show all`\n\t\t: `${steps}  ${keyLabel(theme, "f")} filter  ${rewind}${forkHint}${earlier}  ${expandKeyLabel(theme)} expand  ${cancel} cancel`;',
+        "rewind term fork hints",
+      ).content;
+    }
     return replaceOnce(
       out,
       '? `${steps}  ${rewind}  ${cancel} show all`\n\t\t: `${steps}  ${keyLabel(theme, "f")} filter  ${rewind}  ${expandKeyLabel(theme)} expand  ${cancel} cancel`;',
@@ -182,12 +193,20 @@ ${forkMatchLine}
   }
 
   function patchSessionForkFile(content) {
-    const out = replaceOnce(
-      content,
-      '\ttype SessionManager,\n} from "./session-manager";',
-      '\tSessionManager,\n} from "./session-manager";',
-      "runtime SessionManager for detached fork",
-    ).content;
+    // 19.4.0 already imports SessionManager as a value.
+    let out = content;
+    if (
+      !out.includes(
+        'import { cleanupEmptyMoveSession, copySessionArtifacts, extractSessionInit, SessionManager } from "./session-manager";',
+      )
+    ) {
+      out = replaceOnce(
+        out,
+        '\ttype SessionManager,\n} from "./session-manager";',
+        '\tSessionManager,\n} from "./session-manager";',
+        "runtime SessionManager for detached fork",
+      ).content;
+    }
     return insertBefore(
       out,
       "\t/**\n\t * Fork the current session, creating a new session file with the exact same state.\n",
@@ -222,9 +241,9 @@ ${forkMatchLine}
   }
 
   function patchRewindTmuxController(content) {
-    let out = insertAfter(
+    let out = insertBefore(
       content,
-      'import { getAgentDir, getProjectDir, logger, normalizePathForComparison, sanitizeText } from "@oh-my-pi/pi-utils";\n',
+      'import { ADVISOR_DEFAULT_TOOL_NAMES } from "../../advisor/advise-tool";\n',
       'import { resolveCliEntryCmd } from "../../subprocess/worker-client";\n',
       "fork relaunch command",
     ).content;

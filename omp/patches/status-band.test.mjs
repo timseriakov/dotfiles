@@ -82,12 +82,76 @@ test("path lastSegment, compact vim, via and plain context patch idempotently", 
   assert.equal(patch.patchStatusSegments(once), once);
 });
 
+test("19.3 rewritten model pieces still get the via prefix", () => {
+  const start = segmentsSource.indexOf("function modelSeg");
+  const end = segmentsSource.indexOf("function contextSeg");
+  const source =
+    segmentsSource.slice(0, start) +
+    `function modelSeg(input: SegInput): SegView {
+	const pieces: LookPiece[] = [];
+	if (thinking.length > 0 && compact) {
+		const resolved = facts.autoThinking ? facts.autoResolvedLevel : undefined;
+		pieces.push({ ...thinking[0], lead: true, space: resolved ? "none" : "after" });
+	} else pieces.push({ icon: "model", s: look });
+	pieces.push({ t: name, s: look });
+	const spans: TspSpan[] = [span(name, native)];
+	return { spans, look: { pieces } };
+}
+` +
+    segmentsSource.slice(end);
+  const once = patch.patchStatusSegments(source);
+  assert.match(
+    once,
+    /const pieces: LookPiece\[\] = \[\{ t: "via ", s: "text" \}\];/,
+  );
+  assert.match(
+    once,
+    /const spans: TspSpan\[\] = \[span\("via ", "text"\), span\(name, native\)\];/,
+  );
+  assert.equal(patch.patchStatusSegments(once), once);
+});
+
 test("lastSegment type option patches idempotently", () => {
   const source =
     "\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean };";
   const once = patch.patchStatusLineTypes(source);
   assert.match(once, /lastSegment\?: boolean/);
   assert.equal(patch.patchStatusLineTypes(once), once);
+});
+
+test("narrow status hides only via and the branch icon", () => {
+  const source =
+    "\tconst row = new LookPainter(cx, look.title).row(look, cx.width);";
+  const patched = patch.patchStatusNarrowLabels(source);
+  assert.equal(patch.patchStatusNarrowLabels(patched), patched);
+  const expression = patched.slice(
+    patched.indexOf("const narrow"),
+    patched.indexOf("\n\tconst row"),
+  );
+  const select = new Function(
+    "cx",
+    "look",
+    "node",
+    `${expression}; return pieces;`,
+  );
+  const model = [{ t: "via " }, { t: "Terra" }];
+  const git = [{ icon: "branch" }, { t: "main" }];
+  assert.deepEqual(
+    select({ width: 40 }, { pieces: model }, { key: () => "model" }),
+    [{ t: "Terra" }],
+  );
+  assert.deepEqual(
+    select({ width: 40 }, { pieces: git }, { key: () => "git" }),
+    [{ t: "main" }],
+  );
+  assert.deepEqual(
+    select({ width: 120 }, { pieces: model }, { key: () => "model" }),
+    model,
+  );
+  assert.deepEqual(
+    select({ width: 120 }, { pieces: git }, { key: () => "git" }),
+    git,
+  );
 });
 
 const topSource = `function paintTop(node: UiNode, cx: PaintContext): Block {

@@ -44,7 +44,11 @@ test("patch is pinned to verified upstream bytes and reuses native lifecycle", (
   );
   assert.match(
     result.cli,
-    /await announceTailscaleSession\(url, port\);\n  return url;/,
+    /async function handleTailscaleReady\(port: number, guide\?: string\): Promise<string> \{/,
+  );
+  assert.match(
+    result.cli,
+    /await announceTailscaleSession\(reviewReaderUrl\(url, guide\), port\);\n  return url;\n\}/,
   );
   assert.ok(
     result.cli.includes(
@@ -90,7 +94,8 @@ test("builder only upgrades valid lower stable versions to its pin", () => {
   assert.equal(isOlderVersion("0.28.51", VERSION), true);
   assert.equal(isOlderVersion("0.28.54", VERSION), true);
   assert.equal(isOlderVersion("0.28.55", VERSION), true);
-  assert.equal(isOlderVersion("0.29.0", VERSION), false);
+  assert.equal(isOlderVersion("0.29.7", VERSION), true);
+  assert.equal(isOlderVersion(VERSION, VERSION), false);
   assert.equal(isOlderVersion("0.28.48-beta.1", VERSION), false);
 });
 

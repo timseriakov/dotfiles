@@ -1,27 +1,45 @@
 export function createInstalledAiPlannotatorPatches(ctx) {
   const { replaceOnce, replaceAny, insertAfter, insertBefore } = ctx;
 
-  function patchPiAiOpenAICompletions(content) {
-    const hasExtendedSchemaHelpers = content.includes(
-      "findStrictToolSchemaViolation",
+  // Add our helpers to the upstream ../utils/schema import without dropping
+  // anything already there, so newer upstream names (e.g.
+  // normalizeSchemaForGoogle) and already patched sources both stay valid.
+  function ensureSchemaImports(content, names) {
+    const match = content.match(
+      /import \{\n((?:\t(?:type )?[A-Za-z_$][\w$]*,\n)+)\} from "\.\.\/utils\/schema";/,
     );
-    const currentImports = hasExtendedSchemaHelpers
-      ? [
-          `import {\n\tadaptSchemaForStrict,\n\tfindStrictToolSchemaViolation,\n\tflattenExclusiveRequiredRootUnion,\n\tNO_STRICT,\n\tnormalizeSchemaForMoonshot,\n\tsanitizeSchemaForGrammar,\n\ttoolWireSchema,\n} from "../utils/schema";`,
-          `import {\n\tadaptSchemaForStrict,\n\tfindStrictToolSchemaViolation,\n\tflattenExclusiveRequiredRootUnion,\n\tNO_STRICT,\n\tnormalizeSchemaForGoogle,\n\tnormalizeSchemaForMoonshot,\n\tsanitizeSchemaForGrammar,\n\ttoolWireSchema,\n} from "../utils/schema";`,
-        ]
-      : [
-          `import {\n\tadaptSchemaForStrict,\n\tNO_STRICT,\n\tnormalizeSchemaForMoonshot,\n\tsanitizeSchemaForGrammar,\n\ttoolWireSchema,\n} from "../utils/schema";`,
-        ];
-    const patchedImport = hasExtendedSchemaHelpers
-      ? `import {\n\tadaptSchemaForStrict,\n\tfindStrictToolSchemaViolation,\n\tflattenExclusiveRequiredRootUnion,\n\tNO_STRICT,\n\tnormalizeSchemaForMoonshot,\n\tsanitizeSchemaForGrammar,\n\tsanitizeSchemaForOpenAIResponses,\n\ttoolWireSchema,\n} from "../utils/schema";`
-      : `import {\n\tadaptSchemaForStrict,\n\tNO_STRICT,\n\tnormalizeSchemaForMoonshot,\n\tsanitizeSchemaForGrammar,\n\tsanitizeSchemaForOpenAIResponses,\n\ttoolWireSchema,\n} from "../utils/schema";`;
-    let out = replaceAny(
-      content,
-      currentImports,
-      patchedImport,
-      "pi-ai openai-completions import schema sanitizer",
-    ).content;
+    if (!match)
+      throw new Error(
+        "pi-ai openai-completions: ../utils/schema import block not found",
+      );
+    const nameOf = (line) =>
+      line
+        .trim()
+        .replace(/,$/, "")
+        .replace(/^type /, "");
+    const lines = match[1].split("\n").filter(Boolean);
+    const present = new Set(lines.map(nameOf));
+    const missing = names.filter((name) => !present.has(name));
+    if (missing.length === 0) return content;
+    for (const name of missing) {
+      const at = lines.findIndex((line) => nameOf(line) > name);
+      lines.splice(at === -1 ? lines.length : at, 0, `\t${name},`);
+    }
+    return content.replace(
+      match[0],
+      `import {\n${lines.join("\n")}\n} from "../utils/schema";`,
+    );
+  }
+
+  function patchPiAiOpenAICompletions(content) {
+    // normalizeSchemaForGoogle is upstream 19.3 wiring; restore it when an
+    // earlier run of this patch dropped it from an already patched source.
+    let out = ensureSchemaImports(content, [
+      "sanitizeSchemaForOpenAIResponses",
+      ...(content.includes("normalizeSchemaForGoogle(")
+        ? ["normalizeSchemaForGoogle"]
+        : []),
+    ]);
     if (
       out.includes(
         "const rejectRootObjectUnion = compat.rejectRootObjectUnion;",
@@ -87,6 +105,33 @@ export function createInstalledAiPlannotatorPatches(ctx) {
   }
 
   function patchTurnRecovery(content) {
+    const retryClass1930 = `\t\tif (this.#hasReplayUnsafeOutput(message) && !replaySafeUnexecutedTools) return false;
+\t\tif (AIError.is(id, AIError.Flag.AccountPolicy) || this.isClassifierRefusal(message)) return true;
+\t\t// Admitted only so the retry handler can walk the fallback chain; it treats the
+\t\t// flag as this model's spent budget and never replays the same model.
+\t\tif (AIError.is(id, AIError.Flag.RetriesExhausted)) return true;
+\t\treturn AIError.retriable(id);`;
+    const retryClass1930Patched = `\t\tconst providerFinishErrorReplaySafe =
+\t\t\tAIError.is(id, AIError.Flag.ProviderFinishError) &&
+\t\t\t!message.content.some(
+\t\t\t\tblock => block.type === "toolCall" || block.type === "image" || block.type === "anthropicServerTool",
+\t\t\t);
+\t\tif (this.#hasReplayUnsafeOutput(message) && !replaySafeUnexecutedTools && !providerFinishErrorReplaySafe) return false;
+\t\tif (providerFinishErrorReplaySafe) return true;
+\t\tif (AIError.is(id, AIError.Flag.AccountPolicy) || this.isClassifierRefusal(message)) return true;
+\t\t// Admitted only so the retry handler can walk the fallback chain; it treats the
+\t\t// flag as this model's spent budget and never replays the same model.
+\t\tif (AIError.is(id, AIError.Flag.RetriesExhausted)) return true;
+\t\treturn AIError.retriable(id);`;
+    if (content.includes(retryClass1930Patched)) return content;
+    if (content.includes(retryClass1930)) {
+      return replaceAny(
+        content,
+        [retryClass1930],
+        retryClass1930Patched,
+        "turn-recovery retries provider finish_reason after partial text",
+      ).content;
+    }
     return replaceAny(
       content,
       [
@@ -117,6 +162,16 @@ export function createInstalledAiPlannotatorPatches(ctx) {
   }
 
   function patchPiAiTypes(content) {
+    // 19.3.0 added an early devin-agent lane before the provider switch.
+    const current1930 = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
+	if (model.api === "devin-agent") return model.priorityLane ? "devin" : undefined;
+	const provider = model.provider;
+	if (provider === "openrouter") {`;
+    const patched1930 = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
+	if (model.api === "devin-agent") return model.priorityLane ? "devin" : undefined;
+	if (model.provider === "omniroute") return model.id === "cx/gpt-6-luna" ? "openai" : undefined;
+	const provider = model.provider;
+	if (provider === "openrouter") {`;
     const current = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
 	const provider = model.provider;
 	if (provider === "openrouter") {`;
@@ -136,6 +191,15 @@ export function createInstalledAiPlannotatorPatches(ctx) {
 	if (model.provider === "omniroute") return model.id === "cx/gpt-6-luna" ? "openai" : undefined;
 	const provider = model.provider;
 	if (provider === "openrouter") {`;
+    if (content.includes(patched1930)) return content;
+    if (content.includes(current1930)) {
+      return replaceAny(
+        content,
+        [current1930],
+        patched1930,
+        "pi-ai Luna-only service tier family",
+      ).content;
+    }
     return replaceAny(
       content,
       [current, previousLunaOnly, previousPatched, previousPatchedV6, patched],

@@ -35,8 +35,8 @@ const patches = createCommandRuntimePatches({
 
 const expandedBtw = "/btw доложи статус и прогресс";
 const btwSource = `\t\tname: "btw",\n\t\taliases: ["b", "и", "s", "ы"],\n\t\ticon: "question",\n\t\tdescription: "Ask a side question, or browse this session's BTW history",`;
-const dispatchSource = `import { parseSlashCommand, parseSubcommand } from "../../slash-commands/helpers/parse";\n\t\t\tif (bareSlashCommand) text = bareSlashCommand.command;\n\t\t\t\tconst slashResult = await executeBuiltinSlashCommand(text, { ctx: this.ctx, input, draftDetached: true });\n\t/** Whether \`text\` invokes a registered extension command, which runs locally instead of prompting the model. */\n\t#isLocalExtensionCommand(text: string): boolean {\n\t\treturn false;\n\t}`;
-const currentDispatchSource = `import { parseSlashCommand, parseSubcommand } from "../../slash-commands/helpers/parse";\n\t\t\tif (bareSlashCommand) text = bareSlashCommand.command;\n\t\t\t\tlet slashResult: string | boolean;\n\t\t\t\ttry {\n\t\t\t\t\tslashResult = await executeBuiltinSlashCommand(text, { ctx: this.ctx, input, draftDetached });\n\t/** Whether \`text\` invokes a registered extension command, which runs locally instead of prompting the model. */\n\t#isLocalExtensionCommand(text: string): boolean {\n\t\treturn false;\n\t}`;
+const dispatchSource = `import { parseFileSlashInvocation, renderFileSlashCommand } from "../../extensibility/slash-commands";\n\t\t\tif (bareSlashCommand) text = bareSlashCommand.command;\n\t\t\t\tconst slashResult = await executeBuiltinSlashCommand(text, { ctx: this.ctx, input, draftDetached: true });\n\t/** Whether \`text\` invokes a registered extension command, which runs locally instead of prompting the model. */\n\t#isLocalExtensionCommand(text: string): boolean {\n\t\treturn false;\n\t}`;
+const currentDispatchSource = `import { parseFileSlashInvocation, renderFileSlashCommand } from "../../extensibility/slash-commands";\n\t\t\tif (bareSlashCommand) text = bareSlashCommand.command;\n\t\t\t\tlet slashResult: string | boolean;\n\t\t\t\ttry {\n\t\t\t\t\tslashResult = await executeBuiltinSlashCommand(text, { ctx: this.ctx, input, draftDetached });\n\t/** Whether \`text\` invokes a registered extension command, which runs locally instead of prompting the model. */\n\t#isLocalExtensionCommand(text: string): boolean {\n\t\treturn false;\n\t}`;
 
 function expandMethodFrom(patchedSource) {
   const body = patchedSource.match(
@@ -155,4 +155,19 @@ test("expanded BTW dispatch patch supports OMP try/catch builtin dispatch", () =
     /text = this\.#expandBtwPromptCommand\(text\);\n\t\t\t\tlet slashResult: string \| boolean;/,
   );
   assert.equal(patches.patchExpandedBtwDispatch(patched), patched);
+});
+
+test("19.3 beginPrepaint call site is disabled without touching the function", () => {
+  const source = `\tlet stopStartupComposer: (() => void) | undefined;
+\tif (
+\t\t!process.env.PI_TIMING &&
+\t\tprocess.stdin.isTTY === true &&
+\t\tprocess.stdout.isTTY === true &&
+\t\t(await beginPrepaint(resolvedArgv))
+\t) {
+\t\tstopStartupComposer = stopPendingStartupComposer;
+\t}`;
+  const once = patches.patchCliStartupPrepaint(source);
+  assert.match(once, /false && \(await beginPrepaint\(resolvedArgv\)\)/);
+  assert.equal(patches.patchCliStartupPrepaint(once), once);
 });

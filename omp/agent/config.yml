@@ -85,6 +85,7 @@ modelRoles:
   default: omniroute/cx/gpt-6.1-terra:medium
   slow: omniroute/cx/gpt-6.1-sol:low
   web: web/parallel
+  memory: omniroute/opencode-go/deepseek-v4.1-flash
 task:
   agentAdvisor:
     security-reviewer: omniroute/opencode-go/glm-5.3-flash:max
@@ -215,7 +216,6 @@ retry:
       - web/google
       - web/mojeek
       - web/public
-      - google-antigravity/gemini-2.5-flash
       - openai-codex/gpt-5.6-sol
       - xai-oauth/grok-4.5
       - web/ollama
@@ -225,3 +225,5 @@ spelling:
   autocomplete: smollm
 update:
   channel: stable
+memory:
+  backend: local
