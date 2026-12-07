@@ -1,6 +1,6 @@
 compact = false
 provider = "radio"
-shuffle = true
+shuffle = false
 theme = "nord"
 
 visualizer = "BarsDot"

@@ -17,13 +17,6 @@ tags = "breakcore,electronic,idm"
 homepage = "http://radcap.ru/breakcore.html"
 
 [[station]]
-name = "dubtechno247station"
-url = "http://135.148.46.104:8010/radio.mp3"
-country = "The United States Of America"
-bitrate = 128
-codec = "MP3"
-
-[[station]]
 name = "Full Spectrum Radio - DnB | Jungle | Dubstep | Electronic"
 url = "https://fullspectrumradio.com/listen"
 country = "Canada"
@@ -185,3 +178,10 @@ bitrate = 256
 codec = "MP3"
 tags = "ambient,meditation,sleep"
 homepage = "http://ambientsleepingpill.com/"
+
+[[station]]
+name = "dubtechno247station"
+url = "http://135.148.46.104:8010/radio.mp3"
+country = "The United States Of America"
+bitrate = 128
+codec = "MP3"
