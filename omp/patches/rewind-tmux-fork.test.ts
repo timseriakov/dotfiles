@@ -77,6 +77,26 @@ test("fork pane relaunches this build at the session cwd without the parent sess
   expect(out).not.toContain('"fish"');
 });
 
+test("19.4.9 rewind controller wires the tmux fork on its rewindTo selector", () => {
+  const base = [
+    'import { ADVISOR_DEFAULT_TOOL_NAMES } from "../../advisor/advise-tool";',
+    "\t\t\t\t\t\t\tonSelect: entryId =>",
+    "\t\t\t\t\t\t\t\tvoid this.#rewindTo(entryId, {",
+    "\t\t\t\t\t\t\t\t\tdone,",
+    "\t\t\t\t\t\t\t\t\treopen: () => void this.showUserMessageSelector(entryId),",
+    "\t\t\t\t\t\t\t\t}),",
+    "\t\t\t\t\t\t\tonCancel: done,",
+    "\tasync #forkAt(entryId: string): Promise<void> {",
+    "\t}",
+  ].join("\n");
+  const out = patches.patchRewindTmuxController(base);
+  expect(out).toContain(
+    "\t\t\t\t\t\t\tonFork: entryId => void this.#forkRewindInTmux(entryId, done)",
+  );
+  expect(patches.patchRewindTmuxController(out)).toBe(out);
+  expect(() => patches.patchRewindTmuxController("")).toThrow();
+});
+
 const user = (text: string) => ({
   role: "user" as const,
   content: [{ type: "text" as const, text }],

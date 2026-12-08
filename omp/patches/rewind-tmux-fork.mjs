@@ -195,6 +195,10 @@ ${forkMatchLine}
   function patchSessionForkFile(content) {
     // 19.4.0 already imports SessionManager as a value.
     let out = content;
+    // 19.4.9 renamed the tool-call-safe leaf resolver; keep forks cut on the same entry.
+    const leafHelper = content.includes("#resolveCutLeaf(")
+      ? "#resolveCutLeaf"
+      : "#resolveForkLeaf";
     if (
       !out.includes(
         'import { cleanupEmptyMoveSession, copySessionArtifacts, extractSessionInit, SessionManager } from "./session-manager";',
@@ -206,6 +210,16 @@ ${forkMatchLine}
         '\tSessionManager,\n} from "./session-manager";',
         "runtime SessionManager for detached fork",
       ).content;
+    }
+    if (
+      out.includes(
+        "\t/** Create a detached entry fork while leaving this live session untouched. */",
+      )
+    ) {
+      return out.replace(
+        "leafId: this.#resolveForkLeaf(entryId),",
+        `leafId: this.${leafHelper}(entryId),`,
+      );
     }
     return insertBefore(
       out,
@@ -225,7 +239,7 @@ ${forkMatchLine}
 \t\tconst source = this.sessionManager.getSessionFile();
 \t\tif (!source || !this.sessionManager.isSessionOnDisk()) throw new Error("Fork requires a saved session");
 \t\tconst fork = await SessionManager.forkFrom(source, this.sessionManager.getCwd(), this.sessionManager.getSessionDir(), undefined, {
-\t\t\tleafId: this.#resolveForkLeaf(entryId),
+\t\t\tleafId: this.${leafHelper}(entryId),
 \t\t\tsuppressBreadcrumb: true,
 \t\t});
 \t\ttry {
@@ -247,12 +261,29 @@ ${forkMatchLine}
       'import { resolveCliEntryCmd } from "../../subprocess/worker-client";\n',
       "fork relaunch command",
     ).content;
-    out = insertAfter(
-      out,
-      "\t\t\tonSelect: entryId => void this.#rewindFromTranscript(entryId, done),\n",
-      "\t\t\tonFork: entryId => void this.#forkRewindInTmux(entryId, done),\n",
-      "wire rewind tmux fork",
-    ).content;
+    const legacyWire =
+      "\t\t\tonSelect: entryId => void this.#rewindFromTranscript(entryId, done),\n";
+    const wire1949 =
+      "\t\t\t\t\t\t\tonSelect: entryId =>\n" +
+      "\t\t\t\t\t\t\t\tvoid this.#rewindTo(entryId, {\n" +
+      "\t\t\t\t\t\t\t\t\tdone,\n" +
+      "\t\t\t\t\t\t\t\t\treopen: () => void this.showUserMessageSelector(entryId),\n" +
+      "\t\t\t\t\t\t\t\t}),\n";
+    if (out.includes(legacyWire)) {
+      out = insertAfter(
+        out,
+        legacyWire,
+        "\t\t\tonFork: entryId => void this.#forkRewindInTmux(entryId, done),\n",
+        "wire rewind tmux fork",
+      ).content;
+    } else {
+      out = insertAfter(
+        out,
+        wire1949,
+        "\t\t\t\t\t\t\tonFork: entryId => void this.#forkRewindInTmux(entryId, done),\n",
+        "wire rewind tmux fork",
+      ).content;
+    }
     out = out
       .replace(
         '"tmux", "split-window", "-v", "-t", pane',
