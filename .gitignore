@@ -127,6 +127,7 @@ cliamp/*_ocr.png
 /omp/agent/models.json
 /omp/agent/sessions
 /omp/agent/.env
+/omp/agent/secret-placeholder.key
 /omp/agent/terminal-sessions
 /omp/agent/blobs
 /omp/agent/cache

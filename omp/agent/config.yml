@@ -74,7 +74,7 @@ statusLine:
   sessionAccent: false
   showHookStatus: false
 modelRoles:
-  judge: omniroute/cx/gpt-6-luna:off
+  judge: omni-judge/go-decisions/jev-1.14
   smol: omniroute/opencode-go/deepseek-v4.1-flash:max
   plan: omniroute/cx/gpt-6.1-sol:medium
   task: omniroute/opencode-go/deepseek-v4.1-flash:max
@@ -83,7 +83,7 @@ modelRoles:
   advisor: omniroute/cx/gpt-6.1-sol:low
   commit: omniroute/opencode-go/glm-5.3-flash:max
   default: omniroute/cx/gpt-6.1-terra:medium
-  slow: omniroute/cx/gpt-6.1-sol:low
+  slow: omniroute/cx/gpt-6.2-sol:low
   web: web/parallel
   memory: omniroute/opencode-go/deepseek-v4.1-flash
 task:
