@@ -144,6 +144,12 @@ test("build retention keeps current, previous and two rollbacks without deleting
     "notes",
   ])
     await mkdir(path.join(cache, `v${version}`));
+  for (const version of ["0.28.65", VERSION, "99.0.0"]) {
+    const source = path.join(cache, `v${version}`, "src");
+    await mkdir(path.join(source, "node_modules"), { recursive: true });
+    await writeFile(path.join(source, "node_modules", "package"), "dependency");
+    await writeFile(path.join(source, "source"), "source");
+  }
   await symlink(bin, path.join(cache, "v0.28.1"));
   const backups = [1, 2, 3, 4].map(
     (n) => `plannotator.before-setup-goal-${String(n).repeat(12)}`,
@@ -166,7 +172,16 @@ test("build retention keeps current, previous and two rollbacks without deleting
     /version mismatch/,
   );
   assert.ok((await readdir(cache)).includes("v0.28.10"));
+  assert.ok(
+    (await readdir(path.join(cache, `v${VERSION}`, "src"))).includes(
+      "node_modules",
+    ),
+  );
   const activeSource = await open(path.join(cache, "v0.28.9", "building"), "w");
+  const activeKeptSource = await open(
+    path.join(cache, `v${VERSION}`, "src", "source"),
+    "r",
+  );
   const activeBackup = await open(path.join(bin, backups[0]), "r");
   try {
     await pruneBuildArtifacts(executable, cache);
@@ -183,12 +198,36 @@ test("build retention keeps current, previous and two rollbacks without deleting
     );
     assert.ok((await readdir(bin)).includes(backups[0]));
     assert.ok(!(await readdir(bin)).includes(backups[1]));
+    assert.ok(
+      (await readdir(path.join(cache, `v${VERSION}`, "src"))).includes(
+        "node_modules",
+      ),
+    );
+    assert.ok(
+      !(await readdir(path.join(cache, "v0.28.65", "src"))).includes(
+        "node_modules",
+      ),
+    );
+    assert.ok(
+      (await readdir(path.join(cache, "v99.0.0", "src"))).includes(
+        "node_modules",
+      ),
+    );
   } finally {
     await activeSource.close();
     await activeBackup.close();
+    await activeKeptSource.close();
   }
   await pruneBuildArtifacts(executable, cache);
   await pruneBuildArtifacts(executable, cache);
+  assert.ok(
+    !(await readdir(path.join(cache, `v${VERSION}`, "src"))).includes(
+      "node_modules",
+    ),
+  );
+  assert.ok(
+    (await readdir(path.join(cache, `v${VERSION}`, "src"))).includes("source"),
+  );
   assert.deepEqual(
     (await readdir(cache)).sort(),
     ["v0.28.1", "v0.28.65", `v${VERSION}`, "v99.0.0", "vnotes"].sort(),

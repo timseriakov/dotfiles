@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import {
   chmod,
   copyFile,
+  lstat,
   mkdir,
   readFile,
   readdir,
@@ -212,7 +213,8 @@ export async function pruneBuildArtifacts(
   cacheRoot = path.dirname(CACHE),
 ) {
   console.log(verifyExecutable(executable));
-  const older = (await readdir(cacheRoot, { withFileTypes: true }))
+  const entries = await readdir(cacheRoot, { withFileTypes: true });
+  const older = entries
     .filter(
       (entry) =>
         entry.isDirectory() &&
@@ -246,11 +248,33 @@ export async function pruneBuildArtifacts(
       directory: true,
     })),
     ...backups.slice(2),
+    ...entries
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          (entry.name === `v${VERSION}` || entry.name === older[0]?.name),
+      )
+      .map((entry) => ({
+        path: path.join(cacheRoot, entry.name, "src", "node_modules"),
+        probePath: path.join(cacheRoot, entry.name, "src"),
+        directory: true,
+        optional: true,
+      })),
   ];
   for (const entry of obsolete) {
+    if (entry.optional) {
+      try {
+        const source = await lstat(entry.probePath);
+        const dependencies = await lstat(entry.path);
+        if (!source.isDirectory() || !dependencies.isDirectory()) continue;
+      } catch (error) {
+        if (error.code === "ENOENT") continue;
+        throw error;
+      }
+    }
     const probe = spawnSync(
       "lsof",
-      ["-t", ...(entry.directory ? ["+D"] : []), entry.path],
+      ["-t", ...(entry.directory ? ["+D"] : []), entry.probePath ?? entry.path],
       { encoding: "utf8" },
     );
     // macOS lsof +D can list active PIDs and still exit with status 1.
