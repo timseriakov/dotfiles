@@ -193,12 +193,38 @@ export function createCommandRuntimePatches(ctx) {
     // first-class entries reusing the parent keyword's hue and notice.
     const orchestrateEntry = `\t{\n\t\tid: "orchestrate",\n\t\tword: "orchestrate",\n\t\thue: [150, 280],\n\t\tlabel: "Orchestrate Keyword",\n\t\tdescription: "Let standalone orchestrate append its hidden multi-agent orchestration notice",\n\t\t// The contract is entirely about \`task\` subagent dispatch.\n\t\trequires: ["task"],\n\t\tnotice: renderOrchestrateNotice,\n\t},\n`;
     const aliasEntries = `\t{\n\t\tid: "ulw",\n\t\tword: "ulw",\n\t\thue: [0, 330],\n\t\tlabel: "ULW Keyword",\n\t\tdescription: "Let standalone ulw act as a short ultrathink alias and append its hidden notice",\n\t\trequires: [],\n\t\tnotice: () => ULTRATHINK_NOTICE,\n\t},\n\t{\n\t\tid: "orch",\n\t\tword: "orch",\n\t\thue: [150, 280],\n\t\tlabel: "ORCH Keyword",\n\t\tdescription: "Let standalone orch act as a short orchestrate alias and append its hidden orchestration notice",\n\t\trequires: ["task"],\n\t\tnotice: renderOrchestrateNotice,\n\t},\n`;
-    if (content.includes(aliasEntries)) return content;
-    return replaceAny(
+    const out = replaceAny(
       content,
       [orchestrateEntry],
       orchestrateEntry + aliasEntries,
       "magic keyword ulw/orch aliases (18.2.8)",
+    ).content;
+    const end = "] as const satisfies readonly MagicKeyword[];";
+    const aliases = `
+	{ id: "wkz", word: "wkz", hue: [30, 150], label: "WKZ Keyword",
+	  description: "Short alias for workflowz", requires: ["task", "eval"], notice: renderWorkflowNotice },
+	{ id: "chx", word: "chx", hue: [180, 235], lightness: [62, 45], label: "CHX Keyword",
+	  description: "Short alias for chillax", requires: [], notice: () => CHILLAX_NOTICE },
+	{ id: "jfy", word: "jfy", hue: [300, 420], label: "JFY Keyword",
+	  description: "Short alias for jevify", requires: ["eval"], notice: () => JEVIFY_NOTICE },
+`;
+    return replaceAny(
+      out,
+      [end],
+      aliases + end,
+      "magic keyword wkz/chx/jfy aliases",
+    ).content;
+  }
+
+  function patchChillaxAlias(content) {
+    return replaceAny(
+      content,
+      [
+        'if (!this.#host.magicKeywordEnabled("chillax") || !containsMagicKeyword(promptText, "chillax")) return false;',
+      ],
+      `if (!(this.#host.magicKeywordEnabled("chillax") && containsMagicKeyword(promptText, "chillax")) &&
+			!(this.#host.magicKeywordEnabled("chx") && containsMagicKeyword(promptText, "chx"))) return false;`,
+      "chx alias lowers thinking like chillax",
     ).content;
   }
 
@@ -323,6 +349,7 @@ export function createCommandRuntimePatches(ctx) {
 
     patchGoalTool,
     patchMagicKeywords,
+    patchChillaxAlias,
     patchExtensionLoader,
     patchDiscoveryHelpers,
     patchLegacyModelRuntime,

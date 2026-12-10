@@ -52,6 +52,7 @@ export function runPatchRoutes(ctx) {
     ["session/session-paths.ts", patches.patchSessionPaths],
     ["session/turn-recovery.ts", patches.patchTurnRecovery],
     ["session/model-controls.ts", patches.patchModelControlsLunaPriority],
+    ["session/model-controls.ts", patches.patchChillaxAlias],
     ["modes/settings.ts", patches.patchSettingsSchemaAttachmentPreview],
     ["config/keybindings/app-keybindings.ts", patches.patchKeybindingsConfig],
     ["ui/composer/vim.ts", patches.patchVimRuLayout],
