@@ -67,3 +67,5 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/opt/homebrew/bin/gh auth git-credential
+[maintenance]
+	repo = /Users/tim/dev/my/urban-prime-mono
