@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Easypanel Hide License Upsells
 // @namespace    qutebrowser
-// @version      2.1.0
+// @version      2.2.0
 // @description  Убирает блюр на странице мониторинга и скрывает upsell лицензии Easypanel.
 // @author       tim
 // @match        https://easypanel.host/*
@@ -17,11 +17,10 @@
   function start() {
     const root = document.documentElement;
     if (!root) return;
-    if (location.pathname.startsWith("/monitor")) {
-      const monitorStyle = document.createElement("style");
-      monitorStyle.textContent = `
-        html body [style*="blur" i],
-        html body [class*="blur" i] {
+    const monitorStyle = document.createElement("style");
+    monitorStyle.textContent = `
+        html body tbody[style*="blur" i],
+        html body tbody[class*="blur" i] {
           filter: none !important;
           -webkit-filter: none !important;
           backdrop-filter: none !important;
@@ -31,8 +30,7 @@
           -webkit-user-select: auto !important;
         }
       `;
-      root.append(monitorStyle);
-    }
+    root.append(monitorStyle);
 
     const style = document.createElement("style");
     style.textContent = 'a[href*="/buy-license"] { display: none !important; }';
