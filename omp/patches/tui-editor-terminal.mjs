@@ -321,45 +321,6 @@ function clampPreviewSize(value: number | undefined, fallback: number, min: numb
     ).content;
   }
 
-  function patchAttachmentChipsGeometry(content) {
-    let out = content;
-    if (!content.includes("AttachmentChipsBand")) return content;
-    out = replaceAny(
-      out,
-      [
-        `\tcfgStartupQuiet,`,
-        `\tcfgImagesAttachmentPreviewHeight,\n\tcfgImagesAttachmentPreviewWidth,\n\tcfgStartupQuiet,`,
-      ],
-      `\tcfgImagesAttachmentPreviewHeight,\n\tcfgImagesAttachmentPreviewWidth,\n\tcfgStartupQuiet,`,
-      "attachment chips import preview size settings",
-    ).content;
-    return replaceAny(
-      out,
-      [
-        `\t\tconst attachmentChips = new AttachmentChipsBand(this.editor, this.ui.imageBudget, () => this.ui.requestRender());`,
-        `\t\tconst attachmentChips = new AttachmentChipsBand(
-\t\t\tthis.editor,
-\t\t\tthis.ui.imageBudget,
-\t\t\t() => this.ui.requestRender(),
-\t\t\t{
-\t\t\t\tcols: cfgImagesAttachmentPreviewWidth.get(this.settings),
-\t\t\t\trows: cfgImagesAttachmentPreviewHeight.get(this.settings),
-\t\t\t},
-\t\t);`,
-      ],
-      `\t\tconst attachmentChips = new AttachmentChipsBand(
-\t\t\tthis.editor,
-\t\t\tthis.ui.imageBudget,
-\t\t\t() => this.ui.requestRender(),
-\t\t\t{
-\t\t\t\tcols: cfgImagesAttachmentPreviewWidth.get(this.settings),
-\t\t\t\trows: cfgImagesAttachmentPreviewHeight.get(this.settings),
-\t\t\t},
-\t\t);`,
-      "attachment chips host passes preview size settings",
-    ).content;
-  }
-
   function patchAttachmentChips(content) {
     let out = content;
     // 18.4.4 rewrote attachment chips into a native-describe component (see
@@ -370,8 +331,8 @@ function clampPreviewSize(value: number | undefined, fallback: number, min: numb
       `import { settings } from "../../config/settings";
 import { convertImageToPng } from "../../utils/image-loading";`,
     ];
-    // 18.2.5 moved attachment-chips into @oh-my-pi/pi-tui (no settings access);
-    // sizes now come from the host (interactive-mode.ts, see patchAttachmentChipsGeometry).
+    // 18.2.5 moved attachment-chips into @oh-my-pi/pi-tui; sizes come from
+    // the host settings via the attachment-preview patches.
     if (!legacyImportAnchors.some((a) => content.includes(a))) {
       return patchAttachmentChipsTui(out, replaceAny);
     }
@@ -800,7 +761,6 @@ function clampPreviewSize(value: number | undefined, fallback: number, min: numb
     patchCustomEditor,
     patchSettingsSchemaAttachmentPreview,
     patchAttachmentChips,
-    patchAttachmentChipsGeometry,
     patchVimRuLayout,
     patchVimCutRegisters,
     patchEditorVimKillRing,

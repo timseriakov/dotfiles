@@ -1,12 +1,17 @@
 /** OMP 19.2 status line + band composer: Starship-minimal status above the prompt. */
 export function createStatusBandPatches(ctx) {
-  const { replaceOnce } = ctx;
+  const { replaceAny, replaceOnce } = ctx;
 
   function patchStatusLineTypes(content) {
-    return replaceOnce(
+    return replaceAny(
       content,
-      "\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean };",
-      "\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean; lastSegment?: boolean };",
+      [
+        "\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean };",
+        "\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean; lastSegment?: boolean };",
+        '\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean; truncate?: "start" | "end" };',
+        '\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean; truncate?: "start" | "end"; lastSegment?: boolean };',
+      ],
+      '\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean; truncate?: "start" | "end"; lastSegment?: boolean };',
       "status line path.lastSegment option",
     ).content;
   }

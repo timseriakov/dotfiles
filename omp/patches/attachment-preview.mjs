@@ -2,7 +2,7 @@
  * Restore `images.attachmentPreviewWidth/Height` for OMP 19.2's composer chips.
  *
  * 19.2 moved the attachment band out of @oh-my-pi/pi-tui's `AttachmentChipsBand`
- * (the old `patchAttachmentChipsGeometry` target) into:
+ * (the old interactive-mode chips target) into:
  *   - src/ui/composer/chips.tsx        — builds each card; hardcoded 12ch x 4lines
  *   - src/ui/styles/composer/chips.ts  — paints the cards; hardcoded 12x4 cells
  * Both constants ignored the settings the registry still declares, so the

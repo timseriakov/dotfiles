@@ -5,13 +5,16 @@
  * idle trailer still sits flush on the band.
  */
 export function createWorkingSpacingPatches(ctx) {
-  const { replaceOnce } = ctx;
+  const { replaceAny } = ctx;
 
   function patchWorkingBandGap(content) {
-    return replaceOnce(
+    return replaceAny(
       content,
-      "\t\t\t\t\tstatusOccupied={hud.status.occupied}",
-      "\t\t\t\t\t// A status row is its own line: keep one blank row above the band.\n\t\t\t\t\tstatusOccupied={() => hud.status.current() === undefined && hud.status.occupied()}",
+      [
+        "\t\t\t\t\tstatusOccupied={hud.status.occupied}",
+        "\t\t\t\t\tstatusOccupied={() => hud.status.occupied() || hud.jobs.visible().length > 0}",
+      ],
+      "\t\t\t\t\t// A status row is its own line: keep one blank row above the band.\n\t\t\t\t\tstatusOccupied={() => hud.status.current() === undefined && (hud.status.occupied() || hud.jobs.visible().length > 0)}",
       "working row band gap",
     ).content;
   }

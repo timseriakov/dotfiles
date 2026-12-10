@@ -74,7 +74,6 @@ export function runPatchRoutes(ctx) {
     ["ui/composer/chips.tsx", patches.patchComposerChipsPreviewSize],
     ["ui/composer/composer.tsx", patches.patchComposerChipBandRows],
     ["ui/styles/composer/chips.ts", patches.patchComposerChipsPreviewStyle],
-    ["modes/interactive-mode.ts", patches.patchAttachmentChipsGeometry],
     ["modes/magic-keywords.ts", patches.patchMagicKeywords],
     ["goals/tools/goal-tool.ts", patches.patchGoalTool],
     ["slash-commands/builtin-lifecycle.ts", patches.patchBtwAliases],
@@ -128,11 +127,7 @@ export function runPatchRoutes(ctx) {
         ".omp/plugins/node_modules/@plannotator/pi-extension/index.ts",
       ),
       "Plannotator extension uses host pi-tui shortcuts",
-      (content) =>
-        patches.patchPlannotatorPhaseBranch(
-          patches.patchPlannotatorPiTuiCompat(content),
-          { replaceAny },
-        ),
+      (content) => patches.patchPlannotatorPhaseBranch(content, { replaceAny }),
     ],
     [
       path.join(
@@ -140,11 +135,7 @@ export function runPatchRoutes(ctx) {
         ".omp/agent/npm/node_modules/@plannotator/pi-extension/index.ts",
       ),
       "Plannotator npm-tree copy uses host pi-tui shortcuts",
-      (content) =>
-        patches.patchPlannotatorPhaseBranch(
-          patches.patchPlannotatorPiTuiCompat(content),
-          { replaceAny },
-        ),
+      (content) => patches.patchPlannotatorPhaseBranch(content, { replaceAny }),
     ],
     [
       path.join(

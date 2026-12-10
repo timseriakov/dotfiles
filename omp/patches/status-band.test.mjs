@@ -17,7 +17,21 @@ function replaceOnce(content, oldText, newText, label) {
   };
 }
 
-const patch = createStatusBandPatches({ replaceOnce });
+function replaceAny(content, alternatives, newText, label) {
+  if (content.includes(newText))
+    return { content, changed: false, already: true };
+  const oldText = alternatives.find(
+    (candidate) => content.split(candidate).length - 1 === 1,
+  );
+  assert.ok(oldText, `Patch '${label}' expected one anchor`);
+  return {
+    content: content.replace(oldText, () => newText),
+    changed: true,
+    already: false,
+  };
+}
+
+const patch = createStatusBandPatches({ replaceOnce, replaceAny });
 
 const segmentsSource = `import { pathToFileURL } from "node:url";
 function pathSeg(input: SegInput): SegView {
@@ -116,6 +130,14 @@ test("lastSegment type option patches idempotently", () => {
     "\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean };";
   const once = patch.patchStatusLineTypes(source);
   assert.match(once, /lastSegment\?: boolean/);
+  assert.equal(patch.patchStatusLineTypes(once), once);
+});
+
+test("19.4.11 truncate path option keeps both fields", () => {
+  const source =
+    '\tpath?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean; truncate?: "start" | "end" };';
+  const once = patch.patchStatusLineTypes(source);
+  assert.match(once, /truncate\?: "start" \| "end"; lastSegment\?: boolean/);
   assert.equal(patch.patchStatusLineTypes(once), once);
 });
 
