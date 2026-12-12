@@ -2,7 +2,7 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
 export default function starshipMinimalEditor(pi: ExtensionAPI): void {
   pi.registerShortcut("ctrl+k", {
-    description: "Compact context",
+    description: "Compact context with smolscan",
     handler: async (ctx) => {
       if (!ctx.isIdle()) {
         if (ctx.hasUI) {
@@ -26,6 +26,7 @@ export default function starshipMinimalEditor(pi: ExtensionAPI): void {
       }
 
       ctx.compact({
+        mode: "smolscan",
         onComplete: () => {
           if (ctx.hasUI) {
             ctx.ui.notify("Compaction completed", "success");

@@ -37,8 +37,13 @@ compaction:
   idleThresholdTokens: 150000
   idleTimeoutSeconds: 180
   methodOrder:
+    - smolscan
     - remote
     - soft
+    - shake
+  idleMethodOrder:
+    - smolscan
+    - spotlight
     - shake
 tui:
   vimMode: true
