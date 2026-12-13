@@ -37,8 +37,8 @@ compaction:
   idleThresholdTokens: 150000
   idleTimeoutSeconds: 180
   methodOrder:
-    - smolscan
     - remote
+    - smolscan
     - soft
     - shake
   idleMethodOrder:
@@ -81,19 +81,19 @@ statusLine:
 modelRoles:
   judge: omni-judge/go-decisions/jev-1.14
   smol: omniroute/opencode-go/deepseek-v4.1-flash:max
-  plan: omniroute/cx/gpt-6.1-sol:medium
+  plan: omniroute/cx/gpt-6.3-astra:medium
   task: omniroute/opencode-go/deepseek-v4.1-flash:max
   vision: omniroute/cx/gpt-6-luna:max
   tiny: omniroute/opencode-go/deepseek-v4.1-flash:off
-  advisor: omniroute/cx/gpt-6.1-sol:low
+  advisor: omniroute/cx/gpt-6.3-astra:low
   commit: omniroute/opencode-go/glm-5.3-flash:max
   default: omniroute/cx/gpt-6.1-terra:medium
-  slow: omniroute/cx/gpt-6.2-sol:low
+  slow: omniroute/cx/gpt-6.2-sol:auto
   web: web/parallel
   memory: omniroute/opencode-go/deepseek-v4.1-flash
 task:
   agentAdvisor:
-    security-reviewer: omniroute/opencode-go/glm-5.3-flash:max
+    security-reviewer: omniroute/cx/gpt-6.3-astra:low
 tier:
   openai: none
   subagent: inherit

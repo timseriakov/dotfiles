@@ -111,6 +111,13 @@ providers:
         supportsTools: true
         contextWindow: 872000
         maxTokens: 128000
+      - id: cx/gpt-6.3-astra
+        name: "6.3 Astra"
+        reasoning: true
+        input: [text, image]
+        supportsTools: true
+        contextWindow: 872000
+        maxTokens: 128000
       - id: cx/gpt-6.1-sol
         name: "6.1 Sol"
         reasoning: true
