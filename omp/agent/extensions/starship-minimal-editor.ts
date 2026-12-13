@@ -38,14 +38,9 @@ export default function starshipMinimalEditor(pi: ExtensionAPI): void {
     });
   };
 
-  pi.registerShortcut("ctrl+k", {
+  pi.registerShortcut("ctrl+alt+k", {
     description: "Compact context with smolscan",
     handler: compact("smolscan"),
-  });
-
-  pi.registerShortcut("ctrl+alt+k", {
-    description: "Compact context",
-    handler: compact(),
   });
 
   pi.registerShortcut("ctrl+b", {

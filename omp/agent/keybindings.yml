@@ -2,6 +2,7 @@ tui.input.newLine:
   - shift+enter
   - ctrl+j
 tui.editor.deleteToLineEnd: []
+app.session.compact: ctrl+k
 app.stt.toggle: alt+v
 app.git.open: alt+g
 app.smol.cycle: ctrl+t
