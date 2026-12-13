@@ -1,4 +1,4 @@
-import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 
 export default function starshipMinimalEditor(pi: ExtensionAPI): void {
   pi.registerShortcut("ctrl+k", {
@@ -39,6 +39,11 @@ export default function starshipMinimalEditor(pi: ExtensionAPI): void {
         },
       });
     },
+  });
+
+  pi.registerShortcut("ctrl+alt+k", {
+    description: "Compact context",
+    handler: compact(),
   });
 
   pi.registerShortcut("ctrl+b", {
