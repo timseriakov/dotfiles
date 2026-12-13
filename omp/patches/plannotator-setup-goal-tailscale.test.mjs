@@ -61,20 +61,15 @@ test("patch is pinned to verified upstream bytes and reuses native lifecycle", (
     ),
   );
   assert.ok(result.cli.includes("allowServedHostname(new URL(url).hostname)"));
-  assert.match(
-    result.goalSetup,
-    /try \{\n    await onReady\?\.\(serverUrl, isRemote, port\);\n  \} catch \(error\) \{\n    server.stop\(\);\n    throw error;/,
-  );
+  assert.equal(result.goalSetup, goalSetup);
   for (const invariant of [
     "hostname: getServerHostname()",
     "requestHostGuard.check(req)",
     "refuseCrossOriginWrite(req)",
-    "stop: () => server.stop()",
+    "await stop();",
+    "await onReady(serverUrl, isRemote, port);",
   ])
-    assert.equal(
-      result.goalSetup.includes(invariant),
-      goalSetup.includes(invariant),
-    );
+    assert.ok(goalSetup.includes(invariant), invariant);
 });
 
 test("installed executable verification requires the pinned version and patch behavior", () => {
