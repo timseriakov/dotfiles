@@ -1,44 +1,46 @@
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 
 export default function starshipMinimalEditor(pi: ExtensionAPI): void {
+  const compact = (mode?: "smolscan") => async (ctx: ExtensionContext) => {
+    if (!ctx.isIdle()) {
+      if (ctx.hasUI) {
+        ctx.ui.notify(
+          "Wait for current turn to finish before compacting.",
+          "info",
+        );
+      }
+      return;
+    }
+
+    if (ctx.hasPendingMessages()) {
+      if (ctx.hasUI) {
+        ctx.ui.notify("Process queued messages before compacting.", "info");
+      }
+      return;
+    }
+
+    if (ctx.hasUI) {
+      ctx.ui.notify("Compaction started", "info");
+    }
+
+    ctx.compact({
+      ...(mode ? { mode } : {}),
+      onComplete: () => {
+        if (ctx.hasUI) {
+          ctx.ui.notify("Compaction completed", "success");
+        }
+      },
+      onError: (error) => {
+        if (ctx.hasUI) {
+          ctx.ui.notify(`Compaction failed: ${error.message}`, "error");
+        }
+      },
+    });
+  };
+
   pi.registerShortcut("ctrl+k", {
     description: "Compact context with smolscan",
-    handler: async (ctx) => {
-      if (!ctx.isIdle()) {
-        if (ctx.hasUI) {
-          ctx.ui.notify(
-            "Wait for current turn to finish before compacting.",
-            "info",
-          );
-        }
-        return;
-      }
-
-      if (ctx.hasPendingMessages()) {
-        if (ctx.hasUI) {
-          ctx.ui.notify("Process queued messages before compacting.", "info");
-        }
-        return;
-      }
-
-      if (ctx.hasUI) {
-        ctx.ui.notify("Compaction started", "info");
-      }
-
-      ctx.compact({
-        mode: "smolscan",
-        onComplete: () => {
-          if (ctx.hasUI) {
-            ctx.ui.notify("Compaction completed", "success");
-          }
-        },
-        onError: (error) => {
-          if (ctx.hasUI) {
-            ctx.ui.notify(`Compaction failed: ${error.message}`, "error");
-          }
-        },
-      });
-    },
+    handler: compact("smolscan"),
   });
 
   pi.registerShortcut("ctrl+alt+k", {
