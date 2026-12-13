@@ -4,9 +4,12 @@ export function createRewindTmuxForkPatches({
   insertBefore,
 }) {
   function patchRewindTmuxFork(content) {
+    const onSelect1905 = "\tonSelect(entryId: string, part?: number): void;\n";
     let out = insertAfter(
       content,
-      "\tonSelect(entryId: string): void;\n",
+      content.includes(onSelect1905)
+        ? onSelect1905
+        : "\tonSelect(entryId: string): void;\n",
       "\tonFork?(entryId: string): void;\n",
       "rewind fork callback",
     ).content;
@@ -23,9 +26,13 @@ export function createRewindTmuxForkPatches({
 `,
       "rewind Shift+Enter including legacy LF",
     ).content;
+    const rewind1905 =
+      "\tconst rewind = (): void => {\n\t\tconst target = filter() ? (matches().includes(selected()) ? main().turns[selected()] : undefined) : outlined();\n\t\tif (target) props.onSelect(target.entryId, target.part);\n\t};\n";
     out = insertAfter(
       out,
-      "\tconst rewind = (): void => {\n\t\tconst target = filter() ? (matches().includes(selected()) ? main().turns[selected()] : undefined) : outlined();\n\t\tif (target) props.onSelect(target.entryId);\n\t};\n",
+      content.includes(rewind1905)
+        ? rewind1905
+        : "\tconst rewind = (): void => {\n\t\tconst target = filter() ? (matches().includes(selected()) ? main().turns[selected()] : undefined) : outlined();\n\t\tif (target) props.onSelect(target.entryId);\n\t};\n",
       `\tconst fork = (): void => {
 \t\tconst target = filter() ? (matches().includes(selected()) ? main().turns[selected()] : undefined) : outlined();
 \t\tif (target) props.onFork?.(target.entryId);
@@ -269,7 +276,35 @@ ${forkMatchLine}
       "\t\t\t\t\t\t\t\t\tdone,\n" +
       "\t\t\t\t\t\t\t\t\treopen: () => void this.showUserMessageSelector(entryId),\n" +
       "\t\t\t\t\t\t\t\t}),\n";
-    if (out.includes(legacyWire)) {
+    const wire1905 =
+      "\t\t\t\t\t\t\tonSelect: (entryId, part) =>\n" +
+      "\t\t\t\t\t\t\t\tvoid this.#rewindTo(entryId, {\n" +
+      "\t\t\t\t\t\t\t\t\tdone,\n" +
+      "\t\t\t\t\t\t\t\t\treopen: () => void this.showUserMessageSelector(entryId),\n" +
+      "\t\t\t\t\t\t\t\t\tpart,\n" +
+      "\t\t\t\t\t\t\t\t}),\n";
+    const wire1951 =
+      "\t\t\t\t\t\t\tonSelect: (entryId, part) =>\n" +
+      "\t\t\t\t\t\t\t\tvoid this.#rewindTo(entryId, {\n" +
+      "\t\t\t\t\t\t\t\t\tdone,\n" +
+      "\t\t\t\t\t\t\t\t\treopen: () => void this.showUserMessageSelector({ startAt: entryId }),\n" +
+      "\t\t\t\t\t\t\t\t\tpart,\n" +
+      "\t\t\t\t\t\t\t\t}),\n";
+    if (out.includes(wire1951)) {
+      out = insertAfter(
+        out,
+        wire1951,
+        "\t\t\t\t\t\t\tonFork: entryId => void this.#forkRewindInTmux(entryId, done),\n",
+        "wire rewind tmux fork",
+      ).content;
+    } else if (out.includes(wire1905)) {
+      out = insertAfter(
+        out,
+        wire1905,
+        "\t\t\t\t\t\t\tonFork: entryId => void this.#forkRewindInTmux(entryId, done),\n",
+        "wire rewind tmux fork",
+      ).content;
+    } else if (out.includes(legacyWire)) {
       out = insertAfter(
         out,
         legacyWire,

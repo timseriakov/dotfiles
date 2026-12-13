@@ -91,10 +91,12 @@ export function createCommandRuntimePatches(ctx) {
     return replaceAny(
       content,
       [
+        `\t\tname: "advisor",\n\t\tinline: true,\n\t\ticon: "advisor",\n\t\tdescription: "Toggle the advisor (a second model that reviews each turn and injects notes)",`,
+        `\t\tname: "advisor",\n\t\taliases: ["a", "ф"],\n\t\tinline: true,\n\t\ticon: "advisor",\n\t\tdescription: "Toggle the advisor (a second model that reviews each turn and injects notes)",`,
         `\t\tname: "advisor",\n\t\ticon: "advisor",\n\t\tdescription: "Toggle the advisor (a second model that reviews each turn and injects notes)",`,
         `\t\tname: "advisor",\n\t\taliases: ["a", "ф"],\n\t\ticon: "advisor",\n\t\tdescription: "Toggle the advisor (a second model that reviews each turn and injects notes)",`,
       ],
-      `\t\tname: "advisor",\n\t\taliases: ["a", "ф"],\n\t\ticon: "advisor",\n\t\tdescription: "Toggle the advisor (a second model that reviews each turn and injects notes)",`,
+      `\t\tname: "advisor",\n\t\taliases: ["a", "ф"],\n\t\tinline: true,\n\t\ticon: "advisor",\n\t\tdescription: "Toggle the advisor (a second model that reviews each turn and injects notes)",`,
       "advisor aliases /a /ф",
     ).content;
   }
