@@ -216,6 +216,84 @@ test("detached forks get unique lineage names and never rename the parent", asyn
   }
 });
 
+test("full forks name by lineage while transfer and tan forks keep their title", async () => {
+  const root = await mkdtemp(join(tmpdir(), "omp-full-fork-names-"));
+  const sessions = join(root, "sessions");
+  const parent = SessionManager.create(root, sessions);
+  const forks: InstanceType<typeof SessionManager>[] = [];
+  try {
+    const chosen = parent.appendMessage(user("turn"));
+    await parent.ensureOnDisk();
+    await parent.setSessionName("Native parent", "user");
+    await parent.flush();
+    const source = parent.getSessionFile()!;
+
+    const fullFork = await SessionManager.forkFrom(
+      source,
+      root,
+      sessions,
+      undefined,
+      {
+        trigger: "fork",
+      },
+    );
+    forks.push(fullFork);
+    expect(fullFork.getSessionName()).toBe("Native parent (fork 1)");
+
+    const defaultTrigger = await SessionManager.forkFrom(
+      source,
+      root,
+      sessions,
+      undefined,
+      {},
+    );
+    forks.push(defaultTrigger);
+    expect(defaultTrigger.getSessionName()).toBe("Native parent (fork 2)");
+
+    const transfer = await SessionManager.forkFrom(
+      source,
+      root,
+      sessions,
+      undefined,
+      {
+        trigger: "transfer",
+      },
+    );
+    forks.push(transfer);
+    expect(transfer.getSessionName()).toBe("Native parent");
+
+    const tan = await SessionManager.forkFrom(
+      source,
+      root,
+      sessions,
+      undefined,
+      {
+        trigger: "tan",
+      },
+    );
+    forks.push(tan);
+    expect(tan.getSessionName()).toBe("Native parent");
+
+    const leaf = await SessionManager.forkFrom(
+      source,
+      root,
+      sessions,
+      undefined,
+      {
+        leafId: chosen,
+        suppressBreadcrumb: true,
+      },
+    );
+    forks.push(leaf);
+    expect(leaf.getSessionName()).toBe("Native parent (fork 3)");
+    expect(parent.getSessionName()).toBe("Native parent");
+  } finally {
+    for (const fork of forks) await fork.close();
+    await parent.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("a nameless parent leaves only the fork suffix", async () => {
   const root = await mkdtemp(join(tmpdir(), "omp-rewind-fork-anon-"));
   const sessions = join(root, "sessions");

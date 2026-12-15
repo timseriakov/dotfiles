@@ -128,70 +128,17 @@ export function createRewindTmuxForkPatches({
       '\t\tlet history = sourceEntries.filter(entry => entry.type !== "session") as SessionEntry[];',
       "allow forkFrom history cut",
     ).content;
-    // The installed build may already carry the naming step: upgrade its
-    // suffix patterns instead of anchoring on text they replaced.
     const naming = "// Name the detached fork after its lineage";
+    const guard = '\t\tif ((options?.trigger ?? "fork") === "fork") {\n';
     const forkBaseLine =
       '\t\t\tconst base = (manager.#sessionName ?? "").replace(/(?: ?\\(fork \\d+\\))+$/, "");';
+    const oldForkBaseLine =
+      '\t\t\tconst base = (manager.#sessionName ?? "").replace(/(?: \\(fork \\d+\\))+$/, "");';
     const forkMatchLine =
       '\t\t\t\tconst match = /^(.*?)(?: \\(fork |\\(fork )(\\d+)\\)$/.exec(title ?? "");';
-    if (out.includes(naming)) {
-      out = replaceOnce(
-        out,
-        '\t\t\tconst base = (manager.#sessionName ?? "").replace(/(?: \\(fork \\d+\\))+$/, "");',
-        forkBaseLine,
-        "fork lineage base without a leading space",
-      ).content;
-      out = replaceOnce(
-        out,
-        '\t\t\t\tconst match = /^(.*) \\(fork (\\d+)\\)$/.exec(title ?? "");',
-        forkMatchLine,
-        "fork lineage sibling without a leading space",
-      ).content;
-      return out;
-    }
-    // 19.6.1 copies the fork body verbatim and moved the cut between rebuild and
-    // that copy, so clear verbatimBody to keep the cut from being bypassed.
-    const modern = out.includes(
-      "\t\tmanager.#entries = history;\n\t\tmanager.#index.rebuild(history);",
-    );
-    out = modern
-      ? replaceOnce(
-          out,
-          "\t\tmanager.#entries = history;\n\t\tmanager.#index.rebuild(history);",
-          `\t\tmanager.#entries = history;
-\t\tmanager.#index.rebuild(history);
-\t\tif (options?.leafId !== undefined) {
-\t\t\tif (!manager.#index.has(options.leafId)) throw new Error(\`Entry \${options.leafId} not found\`);
-\t\t\tmanager.#entries = history = manager.getBranch(options.leafId).map(entry =>
-\t\t\t\tentry.activeLeafId === undefined ? entry : { ...entry, activeLeafId: undefined },
-\t\t\t);
-\t\t\tmanager.#index.rebuild(manager.#entries);
-\t\t\tverbatimBody = undefined;
-\t\t}`,
-          "cut independent fork to selected branch without later history",
-        ).content
-      : replaceOnce(
-          out,
-          "\t\tmanager.#index.rebuild(history);\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();",
-          `\t\tmanager.#index.rebuild(history);
-\t\tif (options?.leafId !== undefined) {
-\t\t\tif (!manager.#index.has(options.leafId)) throw new Error(\`Entry \${options.leafId} not found\`);
-\t\t\tmanager.#entries = history = manager.getBranch(options.leafId).map(entry =>
-\t\t\t\tentry.activeLeafId === undefined ? entry : { ...entry, activeLeafId: undefined },
-\t\t\t);
-\t\t\tmanager.#index.rebuild(manager.#entries);
-\t\t}
-\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();`,
-          "cut independent fork to selected branch without later history",
-        ).content;
-    out = replaceOnce(
-      out,
-      modern
-        ? "\t\t\tmanager.#index.rebuild(manager.#entries);\n\t\t\tverbatimBody = undefined;\n\t\t}\n"
-        : "\t\t\tmanager.#index.rebuild(manager.#entries);\n\t\t}\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();",
-      `\t\t\tmanager.#index.rebuild(manager.#entries);
-\t\t\t${naming}: suffixes from forks of forks
+    const oldForkMatchLine =
+      '\t\t\t\tconst match = /^(.*) \\(fork (\\d+)\\)$/.exec(title ?? "");';
+    const namingBlock = `${guard}\t\t\t${naming}: suffixes from forks of forks
 \t\t\t// collapse to one base, existing siblings reserve their numbers, and a
 \t\t\t// nameless parent leaves the bare suffix.
 ${forkBaseLine}
@@ -215,9 +162,94 @@ ${forkMatchLine}
 \t\t\t}
 \t\t\tmanager.#sessionName = manager.#header.title = \`\${base} (fork \${next})\`.trim();
 \t\t\tmanager.#titleSource = manager.#header.titleSource = "user";
-\t\t}${modern ? "" : "\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();"}`,
-      "name detached forks by lineage",
-    ).content;
+\t\t}`;
+    const upgradePatterns = () => {
+      out = replaceOnce(
+        out,
+        oldForkBaseLine,
+        forkBaseLine,
+        "fork lineage base without a leading space",
+      ).content;
+      out = replaceOnce(
+        out,
+        oldForkMatchLine,
+        forkMatchLine,
+        "fork lineage sibling without a leading space",
+      ).content;
+    };
+    if (out.includes(naming)) {
+      if (!out.includes(guard)) {
+        // The previous patch named only leaf cut forks. Close that block before
+        // the name and guard the name so every external fork gets a suffix.
+        out = insertBefore(
+          out,
+          `\t\t\t${naming}`,
+          `\t\t}\n${guard}`,
+          "guard fork naming",
+        ).content;
+      }
+      upgradePatterns();
+      const gluedComment =
+        "\t\t}\t\t// Sanitizing bumps the revision, which voids the copy; the repaired tail serializes after it.\n";
+      if (out.includes(gluedComment)) {
+        out = replaceOnce(
+          out,
+          gluedComment,
+          "\t\t}\n\t\t// Sanitizing bumps the revision, which voids the copy; the repaired tail serializes after it.\n",
+          "separate fork naming from sanitize comment",
+        ).content;
+      }
+      if (out.includes("\t\tif (verbatimBody) {\n")) {
+        const leafEnd = `\t\t\tmanager.#index.rebuild(manager.#entries);\n\t\t}\n${guard}`;
+        const leafEndWithClear = `\t\t\tmanager.#index.rebuild(manager.#entries);\n\t\t\tverbatimBody = undefined;\n\t\t}\n${guard}`;
+        if (!out.includes(leafEndWithClear)) {
+          out = replaceOnce(
+            out,
+            leafEnd,
+            leafEndWithClear,
+            "clear verbatim fork body after cut",
+          ).content;
+        }
+      }
+      return out;
+    }
+    // 19.6.1 copies the fork body verbatim and moved the cut between rebuild and
+    // that copy, so clear verbatimBody to keep the cut from being bypassed.
+    const modern = out.includes(
+      "\t\tmanager.#entries = history;\n\t\tmanager.#index.rebuild(history);",
+    );
+    out = modern
+      ? replaceOnce(
+          out,
+          "\t\tmanager.#entries = history;\n\t\tmanager.#index.rebuild(history);",
+          `\t\tmanager.#entries = history;
+\t\tmanager.#index.rebuild(history);
+\t\tif (options?.leafId !== undefined) {
+\t\t\tif (!manager.#index.has(options.leafId)) throw new Error(\`Entry \${options.leafId} not found\`);
+\t\t\tmanager.#entries = history = manager.getBranch(options.leafId).map(entry =>
+\t\t\t\tentry.activeLeafId === undefined ? entry : { ...entry, activeLeafId: undefined },
+\t\t\t);
+\t\t\tmanager.#index.rebuild(manager.#entries);
+\t\t\tverbatimBody = undefined;
+\t\t}
+${namingBlock}`,
+          "cut independent fork and name forks by lineage",
+        ).content
+      : replaceOnce(
+          out,
+          "\t\tmanager.#index.rebuild(history);\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();",
+          `\t\tmanager.#index.rebuild(history);
+\t\tif (options?.leafId !== undefined) {
+\t\t\tif (!manager.#index.has(options.leafId)) throw new Error(\`Entry \${options.leafId} not found\`);
+\t\t\tmanager.#entries = history = manager.getBranch(options.leafId).map(entry =>
+\t\t\t\tentry.activeLeafId === undefined ? entry : { ...entry, activeLeafId: undefined },
+\t\t\t);
+\t\t\tmanager.#index.rebuild(manager.#entries);
+\t\t}
+${namingBlock}
+\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();`,
+          "cut independent fork and name forks by lineage",
+        ).content;
     return out;
   }
 
