@@ -163,3 +163,4 @@ mcpproxy/instance-id
 
 # MCPProxy automatic configuration backup
 /mcpproxy/mcp_config.json.bak
+/omp/agent/session-pins.json.lock
