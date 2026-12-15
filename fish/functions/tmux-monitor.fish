@@ -1,5 +1,5 @@
 function tmux-monitor --description "Create/refresh monitor tmux session and optionally attach"
-    set -l session monitor
+    set -l session mon
     set -l no_attach 0
 
     if test (count $argv) -gt 0

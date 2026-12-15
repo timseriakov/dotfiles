@@ -85,8 +85,8 @@
 | `cmd+s` / `cmd+ы`  | session picker через kitty → `Ctrl-a s`                                                                         |
 | `cmd+j` / `cmd+о`  | предыдущее окно через kitty → `F9`                                                                              |
 | `cmd+k` / `cmd+л`  | следующее окно через kitty → `F10`                                                                              |
-| `cmd+h` / `cmd+р`  | предыдущая session, кроме popup/alacritty/monitor → `Ctrl-a (`                                                  |
-| `cmd+l` / `cmd+д`  | следующая session, кроме popup/alacritty/monitor → `Ctrl-a )`                                                   |
+| `cmd+h` / `cmd+р`  | предыдущая session, кроме popup/alacritty/monitor/mon → `Ctrl-a (`                                              |
+| `cmd+l` / `cmd+д`  | следующая session, кроме popup/alacritty/monitor/mon → `Ctrl-a )`                                               |
 
 ### Layout / move
 
@@ -102,21 +102,21 @@
 
 ### Popup / sessions
 
-| Клавиша                   | Действие                                                         |
-| ------------------------- | ---------------------------------------------------------------- |
-| `cmd+f` / `cmd+а`         | persistent popup shell через kitty → `F7`                        |
-| `cmd+alt+f` / `cmd+alt+а` | ephemeral popup shell через kitty → `F8`                         |
-| `Ctrl-a f`                | promote popup в окно (только внутри popup)                       |
-| `Ctrl-a g`                | promote popup в vertical split (только внутри popup)             |
-| `Ctrl-a G`                | promote popup в horizontal split (только внутри popup)           |
-| `Ctrl-a s`                | `sesh` session picker                                            |
-| `cmd+s` / `cmd+ы`         | `sesh` session picker через kitty                                |
-| `cmd+h` / `cmd+р`         | previous session через kitty; пропускает popup/alacritty/monitor |
-| `cmd+l` / `cmd+д`         | next session через kitty; пропускает popup/alacritty/monitor     |
-| `Ctrl-a C`                | создать named session                                            |
-| `Ctrl-a X`                | убить текущую session                                            |
-| `Ctrl-a S`                | popup session picker                                             |
-| `Ctrl-a @`                | вынести pane в отдельную session                                 |
+| Клавиша                   | Действие                                                             |
+| ------------------------- | -------------------------------------------------------------------- |
+| `cmd+f` / `cmd+а`         | persistent popup shell через kitty → `F7`                            |
+| `cmd+alt+f` / `cmd+alt+а` | ephemeral popup shell через kitty → `F8`                             |
+| `Ctrl-a f`                | promote popup в окно (только внутри popup)                           |
+| `Ctrl-a g`                | promote popup в vertical split (только внутри popup)                 |
+| `Ctrl-a G`                | promote popup в horizontal split (только внутри popup)               |
+| `Ctrl-a s`                | `sesh` session picker                                                |
+| `cmd+s` / `cmd+ы`         | `sesh` session picker через kitty                                    |
+| `cmd+h` / `cmd+р`         | previous session через kitty; пропускает popup/alacritty/monitor/mon |
+| `cmd+l` / `cmd+д`         | next session через kitty; пропускает popup/alacritty/monitor/mon     |
+| `Ctrl-a C`                | создать named session                                                |
+| `Ctrl-a X`                | убить текущую session                                                |
+| `Ctrl-a S`                | popup session picker                                                 |
+| `Ctrl-a @`                | вынести pane в отдельную session                                     |
 
 ### Workmux
 
@@ -195,8 +195,8 @@
 
 - `Ctrl-a s`
 - `cmd+s` / `cmd+ы`
-- `cmd+h` / `cmd+р` для previous session, пропуская popup/alacritty/monitor
-- `cmd+l` / `cmd+д` для next session, пропуская popup/alacritty/monitor
+- `cmd+h` / `cmd+р` для previous session, пропуская popup/alacritty/monitor/mon
+- `cmd+l` / `cmd+д` для next session, пропуская popup/alacritty/monitor/mon
 
 Внутри picker:
 
@@ -256,7 +256,7 @@
 
 ## Monitor session
 
-Есть отдельная служебная session: `monitor`.
+Есть отдельная служебная session: `mon`.
 
 Что внутри обычно живёт:
 

@@ -6,7 +6,7 @@ set -euo pipefail
 #
 # Skipped by default:
 # - popup sessions: _popup*, or sessions tagged @is_popup_session=1
-# - utility sessions named alacritty or monitor
+# - utility sessions named alacritty, monitor or mon
 #
 # Additional sessions can opt out with:
 #   tmux set-option -t <session> @session_nav_skip 1
@@ -31,7 +31,7 @@ while IFS=$'\t' read -r session_name is_popup_session session_nav_skip; do
     [[ -n "$session_name" ]] || continue
 
     case "$session_name" in
-        _popup*|alacritty|monitor) continue ;;
+        _popup*|alacritty|monitor|mon) continue ;;
     esac
 
     [[ "$is_popup_session" == "1" ]] && continue

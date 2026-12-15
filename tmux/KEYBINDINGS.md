@@ -25,14 +25,14 @@
 | `cmd+s` / `cmd+ы`  | session picker через kitty → `Ctrl-a s`                                                                         |
 | `cmd+j` / `cmd+о`  | предыдущее окно через kitty → `F9`                                                                              |
 | `cmd+k` / `cmd+л`  | следующее окно через kitty → `F10`                                                                              |
-| `cmd+h` / `cmd+р`  | предыдущая session, кроме popup/alacritty/monitor → `Ctrl-a (`                                                  |
-| `cmd+l` / `cmd+д`  | следующая session, кроме popup/alacritty/monitor → `Ctrl-a )`                                                   |
+| `cmd+h` / `cmd+р`  | предыдущая session, кроме popup/alacritty/monitor/mon → `Ctrl-a (`                                              |
+| `cmd+l` / `cmd+д`  | следующая session, кроме popup/alacritty/monitor/mon → `Ctrl-a )`                                               |
 
 ## Moshi volume buttons
 
 В Moshi назначить Volume Up → Advanced binding `S-F11`, Volume Down → `S-F12`.
 Оба сочетания работают без leader: `S-F11` — следующая session с пропуском
-popup/alacritty/monitor, `S-F12` — следующее окно. Обычные `F11`/`F12` остаются
+popup/alacritty/monitor/mon, `S-F12` — следующее окно. Обычные `F11`/`F12` остаются
 за поиском.
 
 ## Layout and moving things
@@ -58,8 +58,8 @@ popup/alacritty/monitor, `S-F12` — следующее окно. Обычные
 | `Ctrl-a G`                | promote popup в horizontal split (только внутри popup)                                            |
 | `Ctrl-a s`                | `sesh` session picker                                                                             |
 | `cmd+s` / `cmd+ы`         | `sesh` session picker через kitty                                                                 |
-| `cmd+h` / `cmd+р`         | previous session через kitty; пропускает popup/alacritty/monitor                                  |
-| `cmd+l` / `cmd+д`         | next session через kitty; пропускает popup/alacritty/monitor                                      |
+| `cmd+h` / `cmd+р`         | previous session через kitty; пропускает popup/alacritty/monitor/mon                              |
+| `cmd+l` / `cmd+д`         | next session через kitty; пропускает popup/alacritty/monitor/mon                                  |
 | `Ctrl-a C`                | создать named session                                                                             |
 | `Ctrl-a X`                | убить текущую session                                                                             |
 | `Ctrl-a S`                | popup session picker                                                                              |
