@@ -9,7 +9,8 @@ function tmux-monitor --description "Create/refresh monitor tmux session and opt
         end
     end
 
-    set -l asitop_cmd "if command -q asitop; and command -q sudo; sudo asitop --color 4; else; echo 'asitop or sudo not found'; while true; sleep 300; end; end"
+    # sudo drops TERMINFO; xterm-256color exists in the system terminfo database.
+    set -l asitop_cmd "if command -q asitop; and command -q sudo; sudo env TERM=xterm-256color asitop --color 4; else; echo 'asitop or sudo not found'; while true; sleep 300; end; end"
 
     if not command tmux has-session -t $session 2>/dev/null
         command tmux new-session -d -s $session -n btop btop
