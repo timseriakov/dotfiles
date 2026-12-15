@@ -88,9 +88,9 @@ modelRoles:
   advisor: omniroute/cx/gpt-6.3-astra:low
   commit: omniroute/opencode-go/glm-5.3-flash:max
   default: omniroute/cx/gpt-6.1-terra:medium
-  slow: omniroute/cx/gpt-6.2-sol:auto
   web: web/parallel
   memory: omniroute/opencode-go/deepseek-v4.1-flash
+  slow: omniroute/cx/gpt-6.2-sol:low
 task:
   agentAdvisor:
     security-reviewer: omniroute/cx/gpt-6.3-astra:low
@@ -232,3 +232,35 @@ update:
   channel: stable
 memory:
   backend: mnemopi
+modelPresets:
+  astra-med-smol:
+    modelRoles:
+      judge: omni-judge/go-decisions/jev-1.14
+      smol: omniroute/opencode-go/deepseek-v4.1-flash:max
+      plan: omniroute/cx/gpt-6.3-astra:medium
+      task: omniroute/opencode-go/deepseek-v4.1-flash:max
+      vision: omniroute/cx/gpt-6-luna:max
+      tiny: omniroute/opencode-go/deepseek-v4.1-flash:off
+      advisor: omniroute/cx/gpt-6.3-astra:low
+      commit: omniroute/opencode-go/glm-5.3-flash:max
+      default: omniroute/cx/gpt-6.1-terra:medium
+      web: web/parallel
+      memory: omniroute/opencode-go/deepseek-v4.1-flash
+      slow: omniroute/cx/gpt-6.3-astra:medium
+    defaultThinkingLevel: auto
+  sol-med-smol:
+    modelRoles:
+      judge: omni-judge/go-decisions/jev-1.14
+      smol: omniroute/opencode-go/deepseek-v4.1-flash:max
+      plan: omniroute/cx/gpt-6.3-astra:medium
+      task: omniroute/opencode-go/deepseek-v4.1-flash:max
+      vision: omniroute/cx/gpt-6-luna:max
+      tiny: omniroute/opencode-go/deepseek-v4.1-flash:off
+      advisor: omniroute/cx/gpt-6.3-astra:low
+      commit: omniroute/opencode-go/glm-5.3-flash:max
+      default: omniroute/cx/gpt-6.1-terra:medium
+      web: web/parallel
+      memory: omniroute/opencode-go/deepseek-v4.1-flash
+      slow: omniroute/cx/gpt-6.2-sol:low
+    defaultThinkingLevel: auto
+modelPreset: sol-med-smol
