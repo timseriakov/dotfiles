@@ -150,10 +150,31 @@ export function createRewindTmuxForkPatches({
       ).content;
       return out;
     }
-    out = replaceOnce(
-      out,
-      "\t\tmanager.#index.rebuild(history);\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();",
-      `\t\tmanager.#index.rebuild(history);
+    // 19.6.1 copies the fork body verbatim and moved the cut between rebuild and
+    // that copy, so clear verbatimBody to keep the cut from being bypassed.
+    const modern = out.includes(
+      "\t\tmanager.#entries = history;\n\t\tmanager.#index.rebuild(history);",
+    );
+    out = modern
+      ? replaceOnce(
+          out,
+          "\t\tmanager.#entries = history;\n\t\tmanager.#index.rebuild(history);",
+          `\t\tmanager.#entries = history;
+\t\tmanager.#index.rebuild(history);
+\t\tif (options?.leafId !== undefined) {
+\t\t\tif (!manager.#index.has(options.leafId)) throw new Error(\`Entry \${options.leafId} not found\`);
+\t\t\tmanager.#entries = history = manager.getBranch(options.leafId).map(entry =>
+\t\t\t\tentry.activeLeafId === undefined ? entry : { ...entry, activeLeafId: undefined },
+\t\t\t);
+\t\t\tmanager.#index.rebuild(manager.#entries);
+\t\t\tverbatimBody = undefined;
+\t\t}`,
+          "cut independent fork to selected branch without later history",
+        ).content
+      : replaceOnce(
+          out,
+          "\t\tmanager.#index.rebuild(history);\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();",
+          `\t\tmanager.#index.rebuild(history);
 \t\tif (options?.leafId !== undefined) {
 \t\t\tif (!manager.#index.has(options.leafId)) throw new Error(\`Entry \${options.leafId} not found\`);
 \t\t\tmanager.#entries = history = manager.getBranch(options.leafId).map(entry =>
@@ -162,11 +183,13 @@ export function createRewindTmuxForkPatches({
 \t\t\tmanager.#index.rebuild(manager.#entries);
 \t\t}
 \t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();`,
-      "cut independent fork to selected branch without later history",
-    ).content;
+          "cut independent fork to selected branch without later history",
+        ).content;
     out = replaceOnce(
       out,
-      "\t\t\tmanager.#index.rebuild(manager.#entries);\n\t\t}\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();",
+      modern
+        ? "\t\t\tmanager.#index.rebuild(manager.#entries);\n\t\t\tverbatimBody = undefined;\n\t\t}\n"
+        : "\t\t\tmanager.#index.rebuild(manager.#entries);\n\t\t}\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();",
       `\t\t\tmanager.#index.rebuild(manager.#entries);
 \t\t\t${naming}: suffixes from forks of forks
 \t\t\t// collapse to one base, existing siblings reserve their numbers, and a
@@ -192,8 +215,7 @@ ${forkMatchLine}
 \t\t\t}
 \t\t\tmanager.#sessionName = manager.#header.title = \`\${base} (fork \${next})\`.trim();
 \t\t\tmanager.#titleSource = manager.#header.titleSource = "user";
-\t\t}
-\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();`,
+\t\t}${modern ? "" : "\n\t\tmanager.sanitizeLoadedOpenAIResponsesReplayMetadata();"}`,
       "name detached forks by lineage",
     ).content;
     return out;
