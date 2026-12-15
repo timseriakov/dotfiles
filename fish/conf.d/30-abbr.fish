@@ -104,7 +104,7 @@ abbr -a gvd 'git vdiff'
 abbr -a gvl 'git vlog'
 abbr -a mbb 'set repo (git rev-parse --show-toplevel 2>/dev/null); or echo "Not inside a Git repository"; and test -n "$repo"; and builtin cd $repo; and ekphos ./.memory-bank'
 abbr -a prs 'env -u GITHUB_TOKEN gh dash'
-abbr -a tg tig
+# abbr -a tg tig
 abbr -a пп lazygit
 
 # Homebrew
@@ -165,6 +165,7 @@ abbr -a orr 'omp -r'
 abbr -a oo 'omp -r'
 abbr -a щ omp
 abbr -a щс 'omp -c'
+abbr -a щщ 'omp -r'
 abbr -a щсс 'omp -c'
 abbr -a щкк 'omp -r'
 abbr -a щь omp
@@ -282,6 +283,7 @@ abbr -a cli cliamp
 # Media and web
 abbr -a ff 'npx -y fast-cli'
 abbr -a he 'open -a "Helium" --args --profile-directory="Default" --restore-last-session'
+abbr -a tyr try
 abbr -a hunk-kill 'pkill -f hunk.daemon'
 abbr -a pdf-print plutoprint
 abbr -a rss eilmeldung
