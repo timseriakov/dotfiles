@@ -1,8 +1,5 @@
 {
   "mcpServers": {
-    "context-mode": {
-      "command": "context-mode"
-    },
     "engram": {
       "command": "node",
       "args": [
