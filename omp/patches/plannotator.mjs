@@ -33,6 +33,11 @@ function patchTailnetServer(content, { replaceAny }) {
     "const tailnetSetup = preparePlannotatorTailnet();\n\tconst requestHostGuard = createRequestHostGuard(tailnetSetup.host);",
     "allow current exact tailnet hostname",
   );
+  replace(
+    "let boundPort: number | undefined;",
+    "let boundPort: number | undefined;\n\tlet tailnetAccess: { host?: string; owners?: readonly string[] } | undefined;",
+    "track published tailnet access",
+  );
   if (
     content.includes("await listenOnPort(server)") ||
     content.includes('await listenOnPort(server, "127.0.0.1")')
@@ -57,11 +62,46 @@ function patchTailnetServer(content, { replaceAny }) {
     "boundPort = port;\n\tconst localUrl = `http://127.0.0.1:${port}`;\n\tconst tailnet = await publishPlannotatorTailnet(tailnetSetup, port, localUrl);",
     "publish current dynamic port",
   );
+  const publishLine =
+    "const tailnet = await publishPlannotatorTailnet(tailnetSetup, port, localUrl);";
+  replace(
+    publishLine,
+    `${publishLine}\n\tif (tailnet.url && tailnetSetup.host) {\n\t\ttailnetAccess = { host: tailnetSetup.host, owners: tailnetSetup.owners };\n\t}`,
+    "activate Ask this session after published tailnet",
+  );
   replace(
     "stop: () => {",
     "stop: () => {\n\t\t\ttailnet.cleanup();",
     "clean up owned Serve route",
   );
+  for (const [oldCall, oldPatchedCall, updatedCall, label] of [
+    [
+      "createPiAIRuntime({ cwd: sessionRoot(), sessionBridge: options.sessionBridge, getServerPort: () => boundPort })",
+      "createPiAIRuntime({ cwd: sessionRoot(), sessionBridge: options.sessionBridge, getServerPort: () => boundPort, getTailnetHost: () => tailnetSetup.host })",
+      "createPiAIRuntime({ cwd: sessionRoot(), sessionBridge: options.sessionBridge, getServerPort: () => boundPort, getTailnetAccess: () => tailnetAccess })",
+      "allow Ask this session over verified plan tailnet",
+    ],
+    [
+      "createPiAIRuntime({ getCwd: resolveAgentCwd, sessionBridge: options.sessionBridge, getServerPort: () => boundPort })",
+      "createPiAIRuntime({ getCwd: resolveAgentCwd, sessionBridge: options.sessionBridge, getServerPort: () => boundPort, getTailnetHost: () => tailnetSetup.host })",
+      "createPiAIRuntime({ getCwd: resolveAgentCwd, sessionBridge: options.sessionBridge, getServerPort: () => boundPort, getTailnetAccess: () => tailnetAccess })",
+      "allow Ask this session over verified review tailnet",
+    ],
+    [
+      "createPiAIRuntime({ cwd: sessionRoot(), sessionBridge: options.sessionBridge, getServerPort: () => boundPort, ...(options.liveApp ? { localHostname: null } : {}) })",
+      "createPiAIRuntime({ cwd: sessionRoot(), sessionBridge: options.sessionBridge, getServerPort: () => boundPort, getTailnetHost: () => tailnetSetup.host, ...(options.liveApp ? { localHostname: null } : {}) })",
+      "createPiAIRuntime({ cwd: sessionRoot(), sessionBridge: options.sessionBridge, getServerPort: () => boundPort, getTailnetAccess: () => tailnetAccess, ...(options.liveApp ? { localHostname: null } : {}) })",
+      "allow Ask this session over verified annotate tailnet",
+    ],
+  ]) {
+    if (
+      content.includes(oldCall) ||
+      content.includes(oldPatchedCall) ||
+      content.includes(updatedCall)
+    ) {
+      replace([oldCall, oldPatchedCall, updatedCall], updatedCall, label);
+    }
+  }
   return content;
 }
 
@@ -138,6 +178,85 @@ export function patchPlannotatorGuard(content, { replaceAny }) {
     "if (isAllowedRequestHost(host, policy)) return true;\n\t\tif (tailnetHost && isAllowedRequestHost(host, { ...policy, extraHosts: [tailnetHost] })) return true;",
     "preserve guard and add exact hostname",
   ).content;
+}
+
+export function patchPlannotatorAIGuard(content, { replaceAny }) {
+  let out = content;
+  const tailnetImports =
+    'import { cameThroughTailscale, tailnetAudience } from "../generated/tailnet-audience.ts";\nimport { isServedTailnetHost } from "../generated/inbox/tailnet.ts";';
+  if (!out.includes(tailnetImports)) {
+    const oldImportPair =
+      'import { isLoopbackHostHeader } from "../generated/loopback-host.ts";\nimport { hostnameFromHostHeader } from "../generated/request-host.ts";';
+    if (out.includes(oldImportPair)) {
+      out = replaceAny(
+        out,
+        [oldImportPair],
+        'import { isLoopbackHostHeader } from "../generated/loopback-host.ts";\n' +
+          tailnetImports,
+        "replace host parser with tailnet audience imports",
+      ).content;
+    } else {
+      out = replaceAny(
+        out,
+        [
+          'import { isLoopbackHostHeader } from "../generated/loopback-host.ts";',
+        ],
+        'import { isLoopbackHostHeader } from "../generated/loopback-host.ts";\n' +
+          tailnetImports,
+        "import tailnet audience guard",
+      ).content;
+    }
+  }
+  const tailnetOption =
+    "\t/**\n\t * Verified Tailscale publish target; accepted beside loopback once the\n\t * session is published so its owner can ask the session.\n\t */\n\tgetTailnetAccess?: () => { host?: string; owners?: readonly string[] } | undefined;";
+  const oldTailnetOption =
+    '\t/**\n\t * Exact Tailscale hostname this server is verified on, accepted beside\n\t * loopback for "Ask this session" so a tailnet page can reach its session.\n\t */\n\tgetTailnetHost?: () => string | undefined;';
+  if (!out.includes(tailnetOption)) {
+    if (out.includes(oldTailnetOption)) {
+      out = replaceAny(
+        out,
+        [oldTailnetOption],
+        tailnetOption,
+        "accept verified tailnet access",
+      ).content;
+    } else {
+      out = replaceAny(
+        out,
+        ["\tlocalHostname?: string | null;"],
+        "\tlocalHostname?: string | null;\n" + tailnetOption,
+        "accept verified tailnet access",
+      ).content;
+    }
+  }
+  const askSessionAllowed = `\t\tconst askSessionAllowed = (req: Request) => {
+\t\t\tconst host = req.headers.get("host");
+\t\t\tconst port = options.getServerPort?.();
+\t\t\tif (!cameThroughTailscale(req.headers) && isLoopbackHostHeader(host, port, localHostname)) return true;
+\t\t\tconst access = options.getTailnetAccess?.();
+\t\t\tif (!access?.host || !access.owners?.length || typeof port !== "number") return false;
+\t\t\tif (tailnetAudience(req.headers, access.owners) !== "owner") return false;
+\t\t\tconst servedHost = access.host.trim().toLowerCase();
+\t\t\tconst bareHost = host?.trim().toLowerCase();
+\t\t\tif (bareHost === servedHost || bareHost === servedHost + ".") return port === 443;
+\t\t\treturn isServedTailnetHost(host ?? null, servedHost, port);
+\t\t};`;
+  if (!out.includes(askSessionAllowed)) {
+    const askSessionUnpatched =
+      '\t\tconst askSessionAllowed = (req: Request) =>\n\t\t\tisLoopbackHostHeader(req.headers.get("host"), options.getServerPort?.(), localHostname);';
+    const oldTailnetHostGuard = `\t\tconst askSessionAllowed = (req: Request) => {
+\t\t\tconst host = req.headers.get("host");
+\t\t\tif (isLoopbackHostHeader(host, options.getServerPort?.(), localHostname)) return true;
+\t\t\tconst tailnetHost = options.getTailnetHost?.()?.trim().toLowerCase().replace(/\\.$/, "");
+\t\t\treturn !!tailnetHost && hostnameFromHostHeader(host) === tailnetHost;
+\t\t};`;
+    out = replaceAny(
+      out,
+      [askSessionUnpatched, oldTailnetHostGuard],
+      askSessionAllowed,
+      "answer Ask this session for local and owner tailnet tabs",
+    ).content;
+  }
+  return out;
 }
 
 export function patchPlannotatorLoopbackPort(content, { replaceAny }) {

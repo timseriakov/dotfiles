@@ -51,6 +51,7 @@ import { createFocusedSubagentAdvisorPatch } from "./patches/focused-subagent-ad
 import { createGitTuiPatches } from "./patches/git-tui.mjs";
 import { createRewindTmuxForkPatches } from "./patches/rewind-tmux-fork.mjs";
 import {
+  patchPlannotatorAIGuard,
   patchPlannotatorAnnouncement,
   patchPlannotatorBrowserNotification,
   patchPlannotatorBrowserOpen,
@@ -434,6 +435,7 @@ try {
     rebuildBundledCli,
     patches: {
       ...patches,
+      patchPlannotatorAIGuard,
       patchPlannotatorBrowserNotification,
       patchPlannotatorAnnouncement,
       patchPlannotatorBrowserOpen,

@@ -18,6 +18,28 @@ function ownsRoute(run, port, dependencies) {
   return state.state === "mapped" && state.proxy === expectedProxy(port);
 }
 
+function tailnetOwners(dependencies, stdout) {
+  let identity;
+  try {
+    identity = dependencies.parseSelfIdentity?.(stdout);
+  } catch {
+    identity = undefined;
+  }
+  if (identity?.login)
+    return [identity.login.trim().toLowerCase()].filter(Boolean);
+  try {
+    return [
+      ...new Set(
+        (dependencies.resolveAllowlist?.() ?? [])
+          .map((login) => String(login).trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    ];
+  } catch {
+    return [];
+  }
+}
+
 export function preparePlannotatorTailnet(dependencies) {
   const result = dependencies.run(
     ["status", "--json"],
@@ -26,14 +48,20 @@ export function preparePlannotatorTailnet(dependencies) {
   if (result.error || result.status !== 0) {
     return {
       host: undefined,
+      owners: [],
       diagnostic: dependencies.describeFailure(result),
     };
   }
   const host = dependencies.parseStatusDnsName(result.stdout);
   return host
-    ? { host, diagnostic: undefined }
+    ? {
+        host,
+        owners: tailnetOwners(dependencies, result.stdout),
+        diagnostic: undefined,
+      }
     : {
         host: undefined,
+        owners: [],
         diagnostic:
           "Tailscale did not report a MagicDNS hostname suitable for HTTPS.",
       };

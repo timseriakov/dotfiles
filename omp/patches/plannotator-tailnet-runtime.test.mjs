@@ -58,6 +58,36 @@ test("uses current MagicDNS name and assigned dynamic port while preserving URL 
   );
 });
 
+test("reads the tailnet owner login and falls back to configured logins", () => {
+  const stdout = JSON.stringify({
+    Self: { DNSName: "pmx.example.ts.net.", UserID: 42 },
+    User: { 42: { LoginName: "Me@Example.com" } },
+  });
+  const owner = preparePlannotatorTailnet({
+    run: () => ok(stdout),
+    parseStatusDnsName: () => "pmx.example.ts.net",
+    parseSelfIdentity: () => ({ login: "Me@Example.com", tagged: false }),
+    resolveAllowlist: () => ["ignored@example.com"],
+    cliTimeout: 1,
+    describeFailure: () => "offline",
+  });
+  assert.deepEqual(owner.owners, ["me@example.com"]);
+
+  const tagged = preparePlannotatorTailnet({
+    run: () => ok(JSON.stringify({ Self: { DNSName: "pmx.example.ts.net." } })),
+    parseStatusDnsName: () => "pmx.example.ts.net",
+    parseSelfIdentity: () => ({ login: null, tagged: true }),
+    resolveAllowlist: () => [
+      "Me@Example.com",
+      "me@example.com",
+      "other@example.com",
+    ],
+    cliTimeout: 1,
+    describeFailure: () => "offline",
+  });
+  assert.deepEqual(tagged.owners, ["me@example.com", "other@example.com"]);
+});
+
 test("unavailable Tailscale stays local with a diagnostic", async () => {
   const prepared = preparePlannotatorTailnet({
     run: () => ({ status: 1, stdout: "", stderr: "offline" }),

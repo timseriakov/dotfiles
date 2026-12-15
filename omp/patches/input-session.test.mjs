@@ -268,6 +268,60 @@ test("composer predictions stay off slash-command and path drafts", () => {
   );
 });
 
+test("composer prediction accepts one word on a dedicated binding", () => {
+  const composerSource = `class Composer {
+	/** Insert the rest of the shown prediction (never submits). */
+	#acceptPrediction(): boolean {
+		const shown = this.#shownPrediction();
+		if (!shown) return false;
+		this.#insert(shown.suffix);
+		this.#insertedPrediction = this.#text();
+		this.#predictions.peek()?.accepted(shown.index);
+		return true;
+	}
+
+	handle(key: KeyEvent, bindings: KeybindingsManager): boolean {
+		if (tab) {
+			if (this.#acceptPrediction() || this.#listPredictions() || this.#acceptWord(true)) return true;
+			void this.#complete(true);
+			return true;
+		}
+	}
+}`;
+  const patched =
+    slashGatePatches.patchComposerPredictionWordAccept(composerSource);
+  assert.match(
+    patched,
+    /#acceptPredictionWord\(\): boolean \{\n\t\tconst shown = this\.#shownPrediction\(\);/,
+  );
+  assert.match(
+    patched,
+    /const word = \/\^\\s\*\\S\+\\s\*\/\.exec\(shown\.suffix\)/,
+  );
+  assert.match(
+    patched,
+    /bindings\.matches\(key, "tui\.input\.acceptPredictionWord"\)/,
+  );
+  assert.equal(
+    slashGatePatches.patchComposerPredictionWordAccept(patched),
+    patched,
+  );
+
+  const keybindings = `\t"tui.input.tab": { defaultKeys: "tab", description: "Tab / autocomplete" },\n`;
+  const patchedKeybindings =
+    slashGatePatches.patchTuiKeybindingsAcceptPredictionWord(keybindings);
+  assert.match(
+    patchedKeybindings,
+    /"tui\.input\.acceptPredictionWord": \{\n\t\tdefaultKeys: "ctrl\+f",/,
+  );
+  assert.equal(
+    slashGatePatches.patchTuiKeybindingsAcceptPredictionWord(
+      patchedKeybindings,
+    ),
+    patchedKeybindings,
+  );
+});
+
 test("session path expiry keeps the breadcrumb cwd identity", () => {
   const pristine = `\t\tconst stat = fs.statSync(sessionFile, { throwIfNoEntry: false });\n\t\tconst exists = stat?.isFile() === true;\n\t\t// A materialized target resumes normally; a missing target is honored only\n\t\t// for a never-written lazy fresh-session boundary.\n\t\tif (exists || fresh) return { cwd: breadcrumbCwd, sessionFile, exists, fresh, cwdIdentity };`;
   // Source already patched by an earlier build that dropped cwdIdentity.

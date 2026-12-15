@@ -260,12 +260,65 @@ export function createInputSessionPatches(ctx) {
     ).content;
   }
 
+  function patchTuiKeybindingsAcceptPredictionWord(content) {
+    const anchor =
+      '\t"tui.input.tab": { defaultKeys: "tab", description: "Tab / autocomplete" },\n';
+    return replaceOnce(
+      content,
+      anchor,
+      '\t"tui.input.acceptPredictionWord": {\n\t\tdefaultKeys: "ctrl+f",\n\t\tdescription: "Accept the next word of the composer prediction",\n\t},\n' +
+        anchor,
+      "keybindings accept next prediction word",
+    ).content;
+  }
+
+  function patchComposerPredictionWordAccept(content) {
+    const acceptPrediction = `\t/** Insert the rest of the shown prediction (never submits). */
+\t#acceptPrediction(): boolean {
+\t\tconst shown = this.#shownPrediction();
+\t\tif (!shown) return false;
+\t\tthis.#insert(shown.suffix);
+\t\tthis.#insertedPrediction = this.#text();
+\t\tthis.#predictions.peek()?.accepted(shown.index);
+\t\treturn true;
+\t}
+`;
+    let out = replaceOnce(
+      content,
+      acceptPrediction,
+      acceptPrediction +
+        `\n\t/** Insert the next word of the shown prediction (never submits). */
+\t#acceptPredictionWord(): boolean {
+\t\tconst shown = this.#shownPrediction();
+\t\tif (!shown) return false;
+\t\tconst word = /^\\s*\\S+\\s*/.exec(shown.suffix)?.[0] ?? shown.suffix;
+\t\tif (!word) return false;
+\t\tthis.#insert(word);
+\t\tif (word === shown.suffix) {
+\t\t\tthis.#insertedPrediction = this.#text();
+\t\t\tthis.#predictions.peek()?.accepted(shown.index);
+\t\t}
+\t\treturn true;
+\t}
+`,
+      "composer prediction next word accept",
+    ).content;
+    return replaceOnce(
+      out,
+      `\t\tif (tab) {\n\t\t\tif (this.#acceptPrediction() || this.#listPredictions() || this.#acceptWord(true)) return true;\n`,
+      `\t\tif (\n\t\t\tthis.field.fieldSelection!.anchor === null &&\n\t\t\tbindings.matches(key, "tui.input.acceptPredictionWord") &&\n\t\t\tthis.#acceptPredictionWord()\n\t\t)\n\t\t\treturn true;\n\t\tif (tab) {\n\t\t\tif (this.#acceptPrediction() || this.#listPredictions() || this.#acceptWord(true)) return true;\n`,
+      "composer prediction next word key handling",
+    ).content;
+  }
+
   return {
     patchKeybindingsConfig,
     patchInputController,
     patchSessionManager,
     patchPredictClientSuffix,
     patchComposerPredictionSlashGate,
+    patchTuiKeybindingsAcceptPredictionWord,
+    patchComposerPredictionWordAccept,
     patchSessionPaths,
   };
 }

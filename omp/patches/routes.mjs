@@ -47,6 +47,10 @@ export function runPatchRoutes(ctx) {
       "modes/controllers/composer-prediction-controller.ts",
       patches.patchComposerPredictionSlashGate,
     ],
+    [
+      "config/keybindings/tui-keybindings.ts",
+      patches.patchTuiKeybindingsAcceptPredictionWord,
+    ],
     ["session/session-manager.ts", patches.patchSessionManager],
     ["session/session-manager.ts", patches.patchSessionForkLeaf],
     ["session/session-paths.ts", patches.patchSessionPaths],
@@ -73,6 +77,7 @@ export function runPatchRoutes(ctx) {
     ["ui/styles/composer/shapes.ts", patches.patchComposerShapes],
     ["ui/composer/chips.tsx", patches.patchComposerChipsPreviewSize],
     ["ui/composer/composer.tsx", patches.patchComposerChipBandRows],
+    ["ui/composer/composer.tsx", patches.patchComposerPredictionWordAccept],
     ["ui/styles/composer/chips.ts", patches.patchComposerChipsPreviewStyle],
     ["modes/magic-keywords.ts", patches.patchMagicKeywords],
     ["goals/tools/goal-tool.ts", patches.patchGoalTool],
@@ -165,6 +170,14 @@ export function runPatchRoutes(ctx) {
       ),
       "allow exact Plannotator Tailscale hostname",
       (content) => patches.patchPlannotatorGuard(content, { replaceAny }),
+    ],
+    [
+      path.join(
+        home,
+        ".omp/plugins/node_modules/@plannotator/pi-extension/server/ai-runtime.ts",
+      ),
+      "answer Ask this session on verified Tailscale hostname",
+      (content) => patches.patchPlannotatorAIGuard(content, { replaceAny }),
     ],
     [
       path.join(

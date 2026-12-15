@@ -2,12 +2,14 @@ import {
   buildServeArgs,
   buildServeOffArgs,
   describeTailscaleFailure,
+  parseTailscaleSelfIdentity,
   parseTailscaleStatusDnsName,
   runTailscale,
   serveStatusProxy,
   TAILSCALE_CLI_TIMEOUT_MS,
   TAILSCALE_SERVE_TIMEOUT_MS,
 } from "./generated/tailscale.ts";
+import { loadConfig, resolveInboxTailscaleAllow } from "./generated/config.ts";
 import { PLANNOTATOR_SERVER_HEADER } from "./generated/plannotator-server-marker.ts";
 import {
   browserNoneReason,
@@ -22,6 +24,8 @@ import {
 const dependencies = {
   run: runTailscale,
   parseStatusDnsName: parseTailscaleStatusDnsName,
+  parseSelfIdentity: parseTailscaleSelfIdentity,
+  resolveAllowlist: () => resolveInboxTailscaleAllow(loadConfig()),
   serveStatusProxy,
   buildServeArgs,
   buildServeOffArgs,
