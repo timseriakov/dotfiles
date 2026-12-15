@@ -188,8 +188,8 @@
     }
     state.hoverBubbleActive = true;
     ui.hoverBubbleContent.textContent = url;
-    ui.hoverBubble.dataset.theme = resolveTooltipTheme();
-    ui.hoverBubble.dataset.open = "1";
+    applyBubbleTheme(ui.hoverBubble, resolveTooltipTheme());
+    applyBubbleOpen(ui.hoverBubble, true);
   }
 
   function hideHoverBubble() {
@@ -200,7 +200,7 @@
     state.hoveredLink = null;
     state.hoveredUrl = null;
     if (ui && ui.hoverBubble) {
-      ui.hoverBubble.dataset.open = "0";
+      applyBubbleOpen(ui.hoverBubble, false);
     }
   }
 
@@ -240,80 +240,75 @@
     host.style.zIndex = "2147483646";
 
     const shadow = host.attachShadow({ mode: TEST_MODE ? "open" : "closed" });
-    const style = document.createElement("style");
-    style.textContent = buildBubbleCss();
 
     const hoverBubble = document.createElement("div");
     hoverBubble.className = "HoverBubble";
-    hoverBubble.dataset.open = "0";
-    hoverBubble.dataset.theme = resolveTooltipTheme();
+    applyBubbleStyles(hoverBubble);
+    applyBubbleTheme(hoverBubble, resolveTooltipTheme());
 
     const hoverBubbleContent = document.createElement("div");
     hoverBubbleContent.className = "HoverBubbleContent";
+    Object.assign(hoverBubbleContent.style, {
+      display: "block",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    });
 
     hoverBubble.appendChild(hoverBubbleContent);
-    shadow.appendChild(style);
     shadow.appendChild(hoverBubble);
     (document.documentElement || document.body).appendChild(host);
 
     ui = { host, shadow, hoverBubble, hoverBubbleContent };
   }
 
-  function buildBubbleCss() {
-    return `
-      :host {
-        all: initial;
-      }
+  // Page CSP can block <style> sheets, so style the bubble through CSSOM.
+  function applyBubbleStyles(bubble) {
+    Object.assign(bubble.style, {
+      position: "fixed",
+      bottom: CONFIG.hoverBubbleMarginBottom,
+      left: CONFIG.hoverBubbleMarginLeft,
+      maxWidth: `min(${CONFIG.hoverBubbleMaxWidthPx}px, calc(100vw - ${CONFIG.hoverBubbleMarginLeft} * 2))`,
+      padding: CONFIG.hoverBubblePadding,
+      borderRadius: CONFIG.hoverBubbleBorderRadius,
+      fontFamily:
+        'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+      fontSize: CONFIG.hoverBubbleFontSize,
+      fontWeight: "450",
+      lineHeight: "1.2",
+      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15), 0 1px 4px rgba(0, 0, 0, 0.1)",
+      pointerEvents: "none",
+      zIndex: "2147483646",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+      transition: "opacity 120ms ease, transform 120ms ease",
+    });
+    applyBubbleOpen(bubble, false);
+  }
 
-      .HoverBubble {
-        position: fixed;
-        bottom: ${CONFIG.hoverBubbleMarginBottom};
-        left: ${CONFIG.hoverBubbleMarginLeft};
-        max-width: min(${CONFIG.hoverBubbleMaxWidthPx}px, calc(100vw - ${CONFIG.hoverBubbleMarginLeft} * 2));
-        padding: ${CONFIG.hoverBubblePadding};
-        border-radius: ${CONFIG.hoverBubbleBorderRadius};
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        font-size: ${CONFIG.hoverBubbleFontSize};
-        font-weight: 450;
-        line-height: 1.2;
-        color: var(--qute-hb-fg);
-        background: var(--qute-hb-bg);
-        border: 1px solid var(--qute-hb-border);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 1px 4px rgba(0, 0, 0, 0.1);
-        opacity: 0;
-        transform: translateY(4px);
-        transition: opacity 120ms ease, transform 120ms ease;
-        pointer-events: none;
-        z-index: 2147483646;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
+  function applyBubbleTheme(bubble, theme) {
+    bubble.dataset.theme = theme;
+    Object.assign(
+      bubble.style,
+      theme === "light"
+        ? {
+            color: "#374151",
+            background: "#ffffff",
+            border: "1px solid rgba(0, 0, 0, 0.08)",
+          }
+        : {
+            color: "rgba(255, 255, 255, 0.75)",
+            background: "#1c1c1c",
+            border: "1px solid rgba(255, 255, 255, 0.1)",
+          },
+    );
+  }
 
-      .HoverBubble[data-open="1"] {
-        opacity: 1;
-        transform: translateY(0);
-      }
-
-      .HoverBubble[data-theme="light"] {
-        --qute-hb-fg: #374151;
-        --qute-hb-bg: #ffffff;
-        --qute-hb-border: rgba(0, 0, 0, 0.08);
-      }
-
-      .HoverBubble[data-theme="dark"] {
-        --qute-hb-fg: rgba(255, 255, 255, 0.75);
-        --qute-hb-bg: #1c1c1c;
-        --qute-hb-border: rgba(255, 255, 255, 0.1);
-      }
-
-      .HoverBubbleContent {
-        display: block;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-    `;
+  function applyBubbleOpen(bubble, open) {
+    bubble.dataset.open = open ? "1" : "0";
+    bubble.style.opacity = open ? "1" : "0";
+    bubble.style.transform = open ? "translateY(0)" : "translateY(4px)";
   }
 
   function resolveTooltipTheme() {
