@@ -11,7 +11,12 @@ export function patchPlannotatorBrowserNotification(content, { replaceAny }) {
 
 function patchTailnetServer(content, { replaceAny }) {
   const replace = (old, updated, label) => {
-    content = replaceAny(content, [old], updated, label).content;
+    content = replaceAny(
+      content,
+      Array.isArray(old) ? old : [old],
+      updated,
+      label,
+    ).content;
   };
   replace(
     'import { createRequestHostGuard } from "./request-host-guard.ts";',
@@ -28,11 +33,25 @@ function patchTailnetServer(content, { replaceAny }) {
     "const tailnetSetup = preparePlannotatorTailnet();\n\tconst requestHostGuard = createRequestHostGuard(tailnetSetup.host);",
     "allow current exact tailnet hostname",
   );
-  replace(
-    "await listenOnPort(server)",
-    'await listenOnPort(server, "127.0.0.1")',
-    "keep review listener on loopback",
-  );
+  if (
+    content.includes("await listenOnPort(server)") ||
+    content.includes('await listenOnPort(server, "127.0.0.1")')
+  ) {
+    replace(
+      ["await listenOnPort(server)", 'await listenOnPort(server, "127.0.0.1")'],
+      'await listenOnPort(server, undefined, "127.0.0.1")',
+      "keep review listener on loopback",
+    );
+  }
+  const planCall =
+    "await listenOnPort(server, reusePort ? takeDeniedPlanPort(project, historySlug) : undefined);";
+  if (content.includes(planCall)) {
+    replace(
+      planCall,
+      'await listenOnPort(server, reusePort ? takeDeniedPlanPort(project, historySlug) : undefined, "127.0.0.1");',
+      "keep plan listener on loopback",
+    );
+  }
   replace(
     "boundPort = port;",
     "boundPort = port;\n\tconst localUrl = `http://127.0.0.1:${port}`;\n\tconst tailnet = await publishPlannotatorTailnet(tailnetSetup, port, localUrl);",
@@ -125,9 +144,10 @@ export function patchPlannotatorLoopbackPort(content, { replaceAny }) {
   let out = replaceAny(
     content,
     [
+      'export async function listenOnPort(\n\tserver: Server,\n\tpreferredPort?: number,\n): Promise<{ port: number; portSource: "env" | "remote-default" | "random" }> {',
       'export async function listenOnPort(\n\tserver: Server,\n): Promise<{ port: number; portSource: "env" | "remote-default" | "random" }> {',
     ],
-    'export async function listenOnPort(\n\tserver: Server,\n\thostname = getServerHostname(),\n): Promise<{ port: number; portSource: "env" | "remote-default" | "random" }> {',
+    'export async function listenOnPort(\n\tserver: Server,\n\tpreferredPort?: number,\n\thostname = getServerHostname(),\n): Promise<{ port: number; portSource: "env" | "remote-default" | "random" }> {',
     "allow explicit loopback listener",
   ).content;
   return replaceAny(

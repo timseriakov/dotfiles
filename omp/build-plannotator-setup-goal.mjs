@@ -20,13 +20,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { patchSetupGoalTailnetSources } from "./patches/plannotator-setup-goal-tailscale.mjs";
 import { patchInboxSidebarRestart } from "./patches/plannotator-inbox-sidebar-restart.mjs";
 
-export const VERSION = "0.29.29";
-export const SOURCE_COMMIT = "0cc668eb4a15d6fb281c5bc25b607617492c5c92";
+export const VERSION = "0.29.31";
+export const SOURCE_COMMIT = "70b894fc3da02f2ea3454fe884c99f425f4eff76";
 export const ARCHIVE_SHA256 =
-  "0be5f087c2e0f34eba449973d08460e0b75cc6cf792101cdda5f30ed406e0e97";
+  "9f73f175f604fa6f79b2c90b51fc39476911665bdb336eb9ae7f6232f18542ba";
 export const SOURCE_HASHES = {
   "apps/hook/server/index.ts":
-    "4ae7eeb95e947b505b0eaeab58365cab366fe3a100f55a9245893efe17d4b99b",
+    "752b5752f4876c428517aaabe79dc06e03419f2c9c992d42ef3875ab0d2d410d",
   "packages/server/goal-setup.ts":
     "be0a547b78cac9fc38a7b7b4c1b67f17a2e5ff01b9a8eb46e1d2b5fddaba577e",
   "packages/inbox/components/Sidebar.tsx":
