@@ -1,0 +1,132 @@
+:root,
+.light {
+  --canvas: #eceff4;
+  --ink: #2e3440;
+  --primary: #5e81ac;
+  --primary-foreground: #eceff4;
+  --muted-foreground: color-mix(in oklch, var(--ink) 70%, var(--canvas));
+  --subtle-foreground: color-mix(in oklch, var(--ink) 58%, var(--canvas));
+  --readback-foreground: color-mix(in oklch, var(--ink) 64%, var(--canvas));
+  --timeline-accent: #5e81ac;
+  --file-accent: var(--timeline-accent);
+  --destructive: #bf616a;
+  --destructive-text: #a1343d;
+  --warning: #d08770;
+  --warning-text: #99543a;
+  --attention: #ebcb8b;
+  --success: #6f9655;
+  --success-foreground: #507535;
+  --diff-added: #5e8a52;
+  --diff-removed: #bf616a;
+  --pr-merged: #9d7cb8;
+  --ansi-0: #3b4252;
+  --ansi-1: #bf616a;
+  --ansi-2: #a3be8c;
+  --ansi-3: #ebcb8b;
+  --ansi-4: #81a1c1;
+  --ansi-5: #b48ead;
+  --ansi-6: #88c0d0;
+  --ansi-7: #e5e9f0;
+  --ansi-8: #4c566a;
+  --ansi-9: #bf616a;
+  --ansi-10: #a3be8c;
+  --ansi-11: #ebcb8b;
+  --ansi-12: #81a1c1;
+  --ansi-13: #b48ead;
+  --ansi-14: #8fbcbb;
+  --ansi-15: #eceff4;
+  /* Readable text drawn on each ANSI background (black/white by contrast). */
+  --ansi-bg-fg-0: #ffffff;
+  --ansi-bg-fg-1: #000000;
+  --ansi-bg-fg-2: #000000;
+  --ansi-bg-fg-3: #000000;
+  --ansi-bg-fg-4: #000000;
+  --ansi-bg-fg-5: #000000;
+  --ansi-bg-fg-6: #000000;
+  --ansi-bg-fg-7: #000000;
+  --ansi-bg-fg-8: #ffffff;
+  --ansi-bg-fg-9: #000000;
+  --ansi-bg-fg-10: #000000;
+  --ansi-bg-fg-11: #000000;
+  --ansi-bg-fg-12: #000000;
+  --ansi-bg-fg-13: #000000;
+  --ansi-bg-fg-14: #000000;
+  --ansi-bg-fg-15: #000000;
+}
+.dark {
+  --canvas: #2e3440;
+  --ink: #d8dee9;
+  --primary: #88c0d0;
+  --primary-foreground: #2e3440;
+  --timeline-accent: #88c0d0;
+  --file-accent: var(--timeline-accent);
+  --destructive: #bf616a;
+  --destructive-text: #d6868d;
+  --warning: #d08770;
+  --warning-text: #e0a48f;
+  --attention: #ebcb8b;
+  --success: #a3be8c;
+  --success-foreground: #a3be8c;
+  --diff-added: #a3be8c;
+  --diff-removed: #bf616a;
+  --pr-merged: #b48ead;
+}
+
+/* Compact desktop navigation while retaining the default touch layout. */
+@media (min-width: 48rem) and (pointer: fine) {
+  :root {
+    --bb-sidebar-rail-padding: 6px;
+  }
+
+  /* Keep the native frame geometry and the toolbar centered at the same height. */
+  :root[style*="--bb-window-title-bar-height:"] {
+    --bb-app-chrome-row-height: 34px;
+    --bb-window-title-bar-height: 34px !important;
+    --bb-macos-traffic-light-center-y: 17px !important;
+    --bb-title-bar-control-size: 24px !important;
+    --bb-window-card-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='34'/%3E%3Crect y='34' width='100%25' height='100%25' rx='8'/%3E%3C/svg%3E") !important;
+    --bb-window-card-mask-square-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='34'/%3E%3Crect y='34' width='100%25' height='100%25' rx='8'/%3E%3Crect y='34' width='8' height='8'/%3E%3C/svg%3E") !important;
+  }
+}
+
+@font-face {
+  font-family: "Share Tech Mono Latin";
+  src: local("Share Tech Mono"), local("ShareTechMono-Regular");
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 106%;
+  unicode-range: U+0020-007E, U+00A0-024F, U+1E00-1EFF, U+2000-206F;
+}
+
+:root,
+.light,
+.dark {
+  --font-sans: "Share Tech Mono Latin", "Inter Variable", Inter, sans-serif;
+  --font-mono:
+    "Share Tech Mono Latin", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-terminal: var(--font-mono);
+}
+
+/* Keep File Tree in the sidebar footer, not in the window title bar. */
+[data-file-tree-title-bar] > button[aria-pressed] {
+  display: none !important;
+}
+
+/* Undo the plugin's extra 32px slot without changing the open tree's inset. */
+:root:has([data-file-tree-title-bar]) [data-testid="app-window-title-bar"] {
+  padding-right: 0.75rem !important;
+}
+
+:root:has([data-file-tree-title-bar] > button[aria-pressed="false"])
+  [data-framed] {
+  --bb-title-bar-trailing-edge-gap: inherit !important;
+}
+
+@media (min-width: 48rem) and (pointer: fine) {
+  /* Inset the whole sidebar, including controls rendered in its header slot. */
+  :root[style*="--bb-window-title-bar-height:"]
+    [data-sidebar="collapsible-body"]
+    > div {
+    padding-block-start: 6px;
+  }
+}
