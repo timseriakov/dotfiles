@@ -265,7 +265,6 @@
 - `ports` (`snitch -t -l -e`)
 - `network` (`netwatch`)
 - `disk` (`duf`)
-- `asitop`
 
 Как использовать:
 
@@ -375,7 +374,6 @@ cd ~/.tmux/plugins/tmux-palette && bun test
 - `snitch`
 - `netwatch`
 - `duf`
-- `asitop`
 
 Если какая-то функция не работает, сначала проверить наличие этих утилит.
 
@@ -417,4 +415,4 @@ cd ~/.tmux/plugins/tmux-palette && bun test
 
 - `fish/functions/tmux.fish`
 - `fish/functions/tmux-monitor.fish`
-- наличие `btop`, `jolt`, `snitch`, `netwatch`, `duf`, `asitop`
+- наличие `btop`, `jolt`, `snitch`, `netwatch`, `duf`
