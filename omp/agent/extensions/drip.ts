@@ -19,7 +19,10 @@ export default function dripNotifications(pi: ExtensionAPI): void {
   const id = (ctx: ExtensionContext) =>
     `omp:${ctx.sessionManager.getSessionId()}`;
   function notification(ctx: ExtensionContext, args: string[]) {
-    const session = ctx.sessionManager.getSessionName()?.trim();
+    const session = ctx.sessionManager
+      .getSessionName()
+      ?.replace(/ +/g, " ")
+      .trim();
     const project = basename(ctx.cwd) || ctx.cwd;
     const pane = process.env.TMUX_PANE;
     return async () => {
@@ -35,9 +38,17 @@ export default function dripNotifications(pi: ExtensionAPI): void {
         if (result?.code === 0) windowName = result.stdout.trim();
       }
       const [kind, ...options] = args;
+      const clean = (text: string) =>
+        text
+          .replace(
+            /[\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/gu,
+            "",
+          )
+          .replace(/ +/g, " ")
+          .trim();
       const title = windowName
-        ? `[${windowName}] ${session || project}`
-        : `OMP · ${session || project}`;
+        ? `[${clean(windowName)}] ${clean(session || "") || project}`
+        : `OMP · ${clean(session || "") || project}`;
       await exec([kind, title, ...options]);
     };
   }
@@ -140,7 +151,7 @@ export default function dripNotifications(pi: ExtensionAPI): void {
       "--sound",
       "none",
       "--seconds",
-      "15",
+      "30",
     ];
     const show = notification(ctx, args);
     enqueue(async () => {
@@ -231,9 +242,9 @@ export default function dripNotifications(pi: ExtensionAPI): void {
       "--id",
       id(ctx),
       "--seconds",
-      failed ? "8" : "5",
+      failed ? "30" : "20",
       "--sound",
-      failed ? "Sosumi" : "none",
+      failed ? "Purr" : "Pop",
     ];
     const show = notification(ctx, args);
     enqueue(async () => {

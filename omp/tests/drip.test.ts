@@ -14,8 +14,8 @@ test.skipIf(process.platform !== "darwin")(
     let watching = false;
     const pane = process.env.TMUX_PANE;
     process.env.TMUX_PANE = "%42";
-    let session = "Настройка Drip";
-    let windowName = "o-up";
+    let session = "Настройка 󰚰 Drip";
+    let windowName = "󰚰 o-up π";
     const ctx = {
       cwd: "/tmp/project",
       mode: "tui",
@@ -65,7 +65,7 @@ test.skipIf(process.platform !== "darwin")(
       await finish("stop");
       expect(cards[0][0]).toBe("ok");
       expect(cards[0]).toContain("Готово за 30 с");
-      expect(cards[0][1]).toBe("[o-up] Настройка Drip");
+      expect(cards[0][1]).toBe("[o-up π] Настройка Drip");
       session = " ";
       watching = true;
       handlers.agent_start({}, ctx);
@@ -75,7 +75,7 @@ test.skipIf(process.platform !== "darwin")(
       await finish("aborted");
       handlers.agent_start({}, ctx);
       await finish("error");
-      expect(cards[1][1]).toBe("[o-up] project");
+      expect(cards[1][1]).toBe("[o-up π] project");
       windowName = "";
       handlers.tool_execution_start({ toolName: "ask", toolCallId: "q" }, ctx);
       await Promise.resolve();
