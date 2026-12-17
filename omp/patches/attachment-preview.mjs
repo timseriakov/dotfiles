@@ -35,8 +35,16 @@ export function createAttachmentPreviewPatches({ replaceAny }) {
       [
         `function card(atom: PositionedAttachment, attachment?: CardAttachment): JSXNode {
 \tconst { data } = atom;`,
+        `function card(
+\tatom: PositionedAttachment,
+\tattachment?: CardAttachment,
+\tpaste?: { readonly editable?: () => boolean; readonly replace: (content: string) => void },
+): JSXNode {
+\tconst { data } = atom;`,
+        `function card(atom: PositionedAttachment, attachment?: CardAttachment, popover?: CardPreview): JSXNode {
+\tconst { data } = atom;`,
       ],
-      `function card(atom: PositionedAttachment, attachment?: CardAttachment): JSXNode {
+      `function card(atom: PositionedAttachment, attachment?: CardAttachment, popover?: CardPreview): JSXNode {
 \tconst { cols, rows } = attachmentPreviewSize();
 \tconst { data } = atom;`,
       "composer chips read configured preview size",
@@ -106,6 +114,11 @@ const INNER_ROWS = 4;
 /** Rows a chip card band paints: the 12×4 card interior plus its top and bottom borders. */
 export const CHIP_BAND_ROWS = INNER_ROWS + 2;
 const CARD_GAP = 2;`,
+        `const INNER_COLS = 12;
+const INNER_ROWS = 4;
+/** Rows a chip card band paints: the blank row above it, then the 12×4 card interior and its top and bottom borders. */
+export const CHIP_BAND_ROWS = INNER_ROWS + 3;
+const CARD_GAP = 2;`,
       ],
       `let INNER_COLS = 12;
 let INNER_ROWS = 4;
@@ -129,7 +142,7 @@ export function attachmentPreviewSize(): { cols: number; rows: number } {
 /** Rows the chip band paints: the configured card height plus its borders. */
 export function chipBandRows(): number {
 	refreshPreviewSize();
-	return INNER_ROWS + 2;
+	return INNER_ROWS + 3;
 }`,
       "composer chip style reads configured preview size",
     ).content;

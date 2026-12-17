@@ -46,12 +46,12 @@ function card(atom: PositionedAttachment, attachment?: CardAttachment): JSXNode 
 }
 `;
 
-const stylesSource = String.raw`import { fileLink } from "../tools/file-common";
+const stylesSource = `import { fileLink } from "../tools/file-common";
 
 const INNER_COLS = 12;
 const INNER_ROWS = 4;
-/** Rows a chip card band paints: the 12×4 card interior plus its top and bottom borders. */
-export const CHIP_BAND_ROWS = INNER_ROWS + 2;
+/** Rows a chip card band paints: the blank row above it, then the 12×4 card interior and its top and bottom borders. */
+export const CHIP_BAND_ROWS = INNER_ROWS + 3;
 const CARD_GAP = 2;
 
 function paintCard(node: UiNode, cx: PaintContext): string[] {
@@ -89,6 +89,19 @@ test("composer chips read images.attachmentPreviewWidth/Height", () => {
   assert.equal(patches.patchComposerChipsPreviewSize(patched), patched);
 });
 
+test("composer chips patch follows the Tern popover card signature", () => {
+  const source = chipsSource.replace(
+    "function card(atom: PositionedAttachment, attachment?: CardAttachment): JSXNode {",
+    "function card(atom: PositionedAttachment, attachment?: CardAttachment, popover?: CardPreview): JSXNode {",
+  );
+  const patched = patches.patchComposerChipsPreviewSize(source);
+  assert.match(
+    patched,
+    /function card\(atom: PositionedAttachment, attachment\?: CardAttachment, popover\?: CardPreview\): JSXNode \{\n\tconst \{ cols, rows \} = attachmentPreviewSize\(\);/,
+  );
+  assert.equal(patches.patchComposerChipsPreviewSize(patched), patched);
+});
+
 test("composer chip band reserves the configured height", () => {
   const patched = patches.patchComposerChipBandRows(composerSource);
 
@@ -113,6 +126,7 @@ test("chip painter uses the configured card size and falls back when settings ar
   assert.match(patched, /if \(!isSettingsInitialized\(\)\) return;/);
   assert.match(patched, /export function attachmentPreviewSize\(\)/);
   assert.match(patched, /export function chipBandRows\(\)/);
+  assert.match(patched, /return INNER_ROWS \+ 3;/);
   assert.match(
     patched,
     /function paintCard[\s\S]*?\n\trefreshPreviewSize\(\);/,
