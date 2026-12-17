@@ -48,7 +48,6 @@ import { createUiComponentPatches } from "./patches/ui-components.mjs";
 import { createInputSessionPatches } from "./patches/input-session.mjs";
 import { createTuiEditorTerminalPatches } from "./patches/tui-editor-terminal.mjs";
 import { createCommandRuntimePatches } from "./patches/commands-runtime.mjs";
-import { createFocusedSubagentAdvisorPatch } from "./patches/focused-subagent-advisor.mjs";
 import { createGitTuiPatches } from "./patches/git-tui.mjs";
 import { createRewindTmuxForkPatches } from "./patches/rewind-tmux-fork.mjs";
 import {
@@ -400,7 +399,6 @@ const patches = {
   ...createTuiEditorTerminalPatches(patchHelpers),
   ...createCommandRuntimePatches(patchHelpers),
   patchBrowserRelayOnly,
-  ...createFocusedSubagentAdvisorPatch(patchHelpers),
   ...createGitTuiPatches(patchHelpers),
   ...createRewindTmuxForkPatches(patchHelpers),
 };

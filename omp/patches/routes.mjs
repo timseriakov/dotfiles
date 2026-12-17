@@ -32,10 +32,6 @@ export function runPatchRoutes(ctx) {
         patches.patchExpandedBtwDispatch(patches.patchInputController(content)),
     ],
     [
-      "slash-commands/builtin-collaboration.ts",
-      patches.patchFocusedSubagentAdvisorCommand,
-    ],
-    [
       "modes/controllers/selector-controller.ts",
       patches.patchRewindTmuxController,
     ],
