@@ -13,8 +13,9 @@ export function createWorkingSpacingPatches(ctx) {
       [
         "\t\t\t\t\tstatusOccupied={hud.status.occupied}",
         "\t\t\t\t\tstatusOccupied={() => hud.status.occupied() || hud.jobs.visible().length > 0}",
+        "\t\t\t\t\tstatusOccupied={() => hud.status.occupied() || hud.jobs.occupied()}",
       ],
-      "\t\t\t\t\t// A status row is its own line: keep one blank row above the band.\n\t\t\t\t\tstatusOccupied={() => hud.status.current() === undefined && (hud.status.occupied() || hud.jobs.visible().length > 0)}",
+      "\t\t\t\t\t// A status row is its own line: keep one blank row above the band.\n\t\t\t\t\tstatusOccupied={() => hud.status.current() === undefined && (hud.status.occupied() || hud.jobs.occupied())}",
       "working row band gap",
     ).content;
   }

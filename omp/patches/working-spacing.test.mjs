@@ -32,7 +32,7 @@ test("editor gap opens under a working row so the band keeps one blank row", () 
   const once = patch.patchWorkingBandGap(frameSource);
   assert.match(
     once,
-    /statusOccupied=\{\(\) => hud\.status\.current\(\) === undefined && \(hud\.status\.occupied\(\) \|\| hud\.jobs\.visible\(\)\.length > 0\)\}/,
+    /statusOccupied=\{\(\) => hud\.status\.current\(\) === undefined && \(hud\.status\.occupied\(\) \|\| hud\.jobs\.occupied\(\)\)\}/,
   );
   assert.doesNotMatch(
     once,
@@ -41,4 +41,15 @@ test("editor gap opens under a working row so the band keeps one blank row", () 
   // Idle (no status row) keeps the old flush band: current() is undefined.
   assert.match(once, /current\(\) === undefined/);
   assert.equal(patch.patchWorkingBandGap(once), once);
+
+  const source197 = frameSource.replace(
+    "hud.jobs.visible().length > 0",
+    "hud.jobs.occupied()",
+  );
+  const once197 = patch.patchWorkingBandGap(source197);
+  assert.match(
+    once197,
+    /statusOccupied=\{\(\) => hud\.status\.current\(\) === undefined && \(hud\.status\.occupied\(\) \|\| hud\.jobs\.occupied\(\)\)\}/,
+  );
+  assert.equal(patch.patchWorkingBandGap(once197), once197);
 });
