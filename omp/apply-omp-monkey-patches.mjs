@@ -40,6 +40,7 @@ import { createInstalledAiPlannotatorPatches } from "./patches/installed-ai-plan
 import { createStatusLinePatches } from "./patches/status-line.mjs";
 import { createWorkingSpacingPatches } from "./patches/working-spacing.mjs";
 import { createComposerDetailsPatches } from "./patches/composer-details.mjs";
+import { createDictationSubmitPatches } from "./patches/dictation-submit.mjs";
 import { createAttachmentPreviewPatches } from "./patches/attachment-preview.mjs";
 import { createUserMessageImagePatches } from "./patches/user-message-images.mjs";
 import { createStatusBandPatches } from "./patches/status-band.mjs";
@@ -392,6 +393,7 @@ const patches = {
   ...createAttachmentPreviewPatches(patchHelpers),
   ...createUserMessageImagePatches(patchHelpers),
   ...createComposerDetailsPatches(patchHelpers),
+  ...createDictationSubmitPatches(patchHelpers),
   ...createWorkingSpacingPatches(patchHelpers),
   ...createUiComponentPatches(patchHelpers),
   ...createInputSessionPatches(patchHelpers),

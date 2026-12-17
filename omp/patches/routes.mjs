@@ -78,6 +78,8 @@ export function runPatchRoutes(ctx) {
     ["ui/composer/chips.tsx", patches.patchComposerChipsPreviewSize],
     ["ui/composer/composer.tsx", patches.patchComposerChipBandRows],
     ["ui/composer/composer.tsx", patches.patchComposerPredictionWordAccept],
+    ["ui/composer/composer.tsx", patches.patchComposerDictationSubmit],
+    ["modes/interactive-mode.ts", patches.patchInteractiveModeDictationSubmit],
     ["ui/styles/composer/chips.ts", patches.patchComposerChipsPreviewStyle],
     ["modes/magic-keywords.ts", patches.patchMagicKeywords],
     ["goals/tools/goal-tool.ts", patches.patchGoalTool],
