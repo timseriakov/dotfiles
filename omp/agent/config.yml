@@ -265,3 +265,7 @@ modelPresets:
       slow: omniroute/cx/gpt-6.2-sol:low
     defaultThinkingLevel: auto
 modelPreset: sol-med-smol
+completion:
+  notify: off
+live:
+  inputDevice: BuiltInMicrophoneDevice
