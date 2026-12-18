@@ -19,18 +19,24 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { patchSetupGoalTailnetSources } from "./patches/plannotator-setup-goal-tailscale.mjs";
 import { patchInboxSidebarRestart } from "./patches/plannotator-inbox-sidebar-restart.mjs";
+import {
+  FAVICON_NEW_FILES,
+  FAVICON_RESTORED_FILES,
+  FAVICON_SOURCE_HASHES,
+  patchPlannotatorFavicon,
+} from "./patches/plannotator-favicon.mjs";
 
-export const VERSION = "0.29.37";
-export const SOURCE_COMMIT = "2c55b51744eac67bfffca05d92bee8306b835f09";
+export const VERSION = "0.29.45";
+export const SOURCE_COMMIT = "81b1825cedbc457ed3ec34726f78ee76111f8160";
 export const ARCHIVE_SHA256 =
-  "48ace47cbd4f1b5fbc4e8aa02cf1c5cea7b971232cdffa49ab687b2b2469931d";
+  "e1533c364d6f82ab3c7ea4696346e2c4a1330176bd13b8f5ff3e27e7fd8387c0";
 export const SOURCE_HASHES = {
   "apps/hook/server/index.ts":
-    "d8116c038c0d4ec8e6e846770182e03cf997a4d7536b892d3575418fcaf2df57",
+    "b1bef81db0e5c47439b2c9f2c7c837295f0aa1f4592628236012a9f841b6a59a",
   "packages/server/goal-setup.ts":
-    "be0a547b78cac9fc38a7b7b4c1b67f17a2e5ff01b9a8eb46e1d2b5fddaba577e",
+    "7f7434518750a7674df49528bb384c930850802212844cda4121ded1a2afe306",
   "packages/inbox/components/Sidebar.tsx":
-    "b5721a7ec9d142311e5e561a1fe27bc2885fc2d68a719edfa726a68156ae4bbe",
+    "0dd41686bc31a4b55f8e241705dc2f010f61d15520bed6cc4fc0aee8c2af3108",
 };
 export const CACHE = path.join(
   os.homedir(),
@@ -157,18 +163,89 @@ async function prepare() {
   const pristineGoal = original("packages/server/goal-setup.ts");
   const pristineSidebar = original("packages/inbox/components/Sidebar.tsx");
   const result = verifiedPatch(pristineCli, pristineGoal, pristineSidebar);
-  for (const [file, before, after] of [
-    [cliPath, pristineCli, result.cli],
-    [goalPath, pristineGoal, result.goalSetup],
-    [sidebarPath, pristineSidebar, result.sidebar],
-  ]) {
-    const current = await readFile(file, "utf8");
-    if (current !== before && current !== after)
-      throw new Error(`Cached source drift at ${file}; refusing to overwrite.`);
+  const faviconSources = {};
+  for (const name of Object.keys(FAVICON_SOURCE_HASHES)) {
+    const content = original(name);
+    if (sha256(content) !== FAVICON_SOURCE_HASHES[name]) {
+      throw new Error(`Source drift at ${name}; refusing to build.`);
+    }
+    faviconSources[name] = content;
   }
-  await writeFile(cliPath, result.cli);
-  await writeFile(goalPath, result.goalSetup);
-  await writeFile(sidebarPath, result.sidebar);
+  faviconSources["packages/server/goal-setup.ts"] = result.goalSetup;
+  const faviconPatched = patchPlannotatorFavicon(faviconSources);
+  const faviconAsset = (name) =>
+    readFile(
+      new URL(`./patches/plannotator-favicon/${name}`, import.meta.url),
+      "utf8",
+    );
+  const writes = [
+    {
+      rel: "apps/hook/server/index.ts",
+      file: cliPath,
+      allowed: [pristineCli, result.cli],
+      after: result.cli,
+    },
+    {
+      rel: "packages/server/goal-setup.ts",
+      file: goalPath,
+      allowed: [
+        pristineGoal,
+        result.goalSetup,
+        faviconPatched["packages/server/goal-setup.ts"],
+      ],
+      after: faviconPatched["packages/server/goal-setup.ts"],
+    },
+    {
+      rel: "packages/inbox/components/Sidebar.tsx",
+      file: sidebarPath,
+      allowed: [pristineSidebar, result.sidebar],
+      after: result.sidebar,
+    },
+  ];
+  for (const name of Object.keys(faviconSources)) {
+    if (name === "packages/server/goal-setup.ts") continue;
+    if (name in FAVICON_RESTORED_FILES) continue;
+    writes.push({
+      rel: name,
+      file: path.join(sourceRoot, name),
+      allowed: [faviconSources[name], faviconPatched[name]],
+      after: faviconPatched[name],
+    });
+  }
+  for (const [name, asset] of Object.entries(FAVICON_RESTORED_FILES)) {
+    const after = await faviconAsset(asset);
+    writes.push({
+      rel: name,
+      file: path.join(sourceRoot, name),
+      allowed: [faviconSources[name], after],
+      after,
+    });
+  }
+  for (const [name, asset] of Object.entries(FAVICON_NEW_FILES)) {
+    writes.push({
+      rel: name,
+      file: path.join(sourceRoot, name),
+      allowed: null,
+      after: await faviconAsset(asset),
+    });
+  }
+  for (const { rel, file, allowed, after } of writes) {
+    let current = null;
+    try {
+      current = await readFile(file, "utf8");
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    if (allowed === null) {
+      if (current !== null && current !== after)
+        throw new Error(
+          `Cached source drift at ${rel}; refusing to overwrite.`,
+        );
+    } else if (current !== null && !allowed.includes(current)) {
+      throw new Error(`Cached source drift at ${rel}; refusing to overwrite.`);
+    }
+    if (current !== after) await writeFile(file, after);
+  }
   console.log(
     `Prepared Plannotator ${VERSION} (${SOURCE_COMMIT}) in ${sourceRoot}`,
   );
