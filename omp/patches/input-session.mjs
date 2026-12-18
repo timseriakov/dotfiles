@@ -6,6 +6,8 @@ export function createInputSessionPatches(ctx) {
     const compactDefinition = `\t"app.session.compact": {\n\t\tdefaultKeys: [],\n\t\tdescription: "Compact current session",\n\t},\n`;
     const gitDefinition = `\t"app.git.open": {\n\t\tdefaultKeys: [],\n\t\tdescription: "Open git UI",\n\t},\n`;
     const smolDefinition = `\t"app.smol.cycle": {\n\t\tdefaultKeys: [],\n\t\tdescription: "Cycle smol models",\n\t},\n`;
+    const restartInterface = `\t"app.session.restart": true;\n`;
+    const restartDefinition = `\t"app.session.restart": {\n\t\tdefaultKeys: [],\n\t\tdescription: "Restart omp, resuming this session",\n\t},\n`;
 
     if (out.includes("APP_KEYBINDINGS")) {
       let r = insertAfter(
@@ -29,10 +31,16 @@ export function createInputSessionPatches(ctx) {
         "keybindings app.smol.cycle interface",
       );
       out = r.content;
+      out = insertAfter(
+        out,
+        `\t"app.smol.cycle": true;\n`,
+        restartInterface,
+        "keybindings app.session.restart interface",
+      ).content;
       return insertAfter(
         out,
         `\t"app.session.observe": {\n\t\tdefaultKeys: "ctrl+s",\n\t\tdescription: "Open the agent hub",\n\t},\n`,
-        compactDefinition + gitDefinition + smolDefinition,
+        compactDefinition + gitDefinition + smolDefinition + restartDefinition,
         "keybindings app.* definitions",
       ).content;
     }
@@ -60,6 +68,13 @@ export function createInputSessionPatches(ctx) {
     out = r.content;
     r = insertAfter(
       out,
+      `\t"app.smol.cycle": true;\n`,
+      restartInterface,
+      "keybindings app.session.restart interface",
+    );
+    out = r.content;
+    r = insertAfter(
+      out,
       `\t"app.session.observe": {\n\t\tdefaultKeys: "ctrl+s",\n\t\tdescription: "Open the agent hub",\n\t},\n`,
       compactDefinition,
       "keybindings app.session.compact definition",
@@ -72,11 +87,18 @@ export function createInputSessionPatches(ctx) {
       "keybindings app.git.open definition",
     );
     out = r.content;
-    return insertAfter(
+    r = insertAfter(
       out,
       gitDefinition,
       smolDefinition,
       "keybindings app.smol.cycle definition",
+    );
+    out = r.content;
+    return insertAfter(
+      out,
+      smolDefinition,
+      restartDefinition,
+      "keybindings app.session.restart definition",
     ).content;
   }
 
@@ -131,6 +153,7 @@ export function createInputSessionPatches(ctx) {
       `\t\t\t["app.smol.cycle", () => {\n\t\t\t\tconst role = this.ctx.viewSession.sessionManager.getLastModelChangeRole();\n\t\t\t\tconst model = this.ctx.session.model;\n\t\t\t\tconst legacySmolModel = role === "temporary" && model && model.provider === "opencode-go" && ["deepseek-v4-flash", "deepseek-v4.1-flash", "glm-5.3-flash"].includes(model.id);\n\t\t\t\tif ((role === "smol" && model?.id !== "cx/gpt-6-luna") || legacySmolModel) void this.cycleSmolModel();\n\t\t\t\telse this.cycleThinkingLevel();\n\t\t\t}],\n`,
       `\t\t\t["app.git.open", () => this.ctx.showGitUi()],\n`,
       `\t\t\t["app.session.compact", () => void this.ctx.handleCompactCommand()],\n`,
+      `\t\t\t["app.session.restart", () => void this.ctx.restart()],\n`,
     ].filter((entry) => !out.includes(entry));
     if (entries.length > 0) {
       out = insertAfter(

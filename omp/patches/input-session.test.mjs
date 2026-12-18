@@ -181,6 +181,37 @@ test("input controller patch remains idempotent", () => {
   assert.equal(patchInputController(once), once);
 });
 
+test("restart keybinding action and handler patch idempotently", () => {
+  const patchedController = patchInputController(inputControllerSource);
+  assert.match(
+    patchedController,
+    /\["app\.session\.restart", \(\) => void this\.ctx\.restart\(\)\],/,
+  );
+  assert.equal(patchInputController(patchedController), patchedController);
+
+  const keybindingsSource = `interface AppKeybindings {
+\t"app.session.observe": true;
+}
+
+export const KEYBINDINGS = {
+\t"app.session.observe": {
+\t\tdefaultKeys: "ctrl+s",
+\t\tdescription: "Open the agent hub",
+\t},
+} as const;`;
+  const patchKeybindingsConfig = createInputSessionPatches({
+    insertAfter: (content, anchor, text) =>
+      replaceOnce(content, anchor, anchor + text),
+  }).patchKeybindingsConfig;
+  const patchedKeybindings = patchKeybindingsConfig(keybindingsSource);
+  assert.match(patchedKeybindings, /\t"app\.session\.restart": true;\n/);
+  assert.match(
+    patchedKeybindings,
+    /\t"app\.session\.restart": \{\n\t\tdefaultKeys: \[\],\n\t\tdescription: "Restart omp, resuming this session",\n\t\},\n/,
+  );
+  assert.equal(patchKeybindingsConfig(patchedKeybindings), patchedKeybindings);
+});
+
 const slashGatePatches = createInputSessionPatches({
   replaceOnce,
   replaceAny: (content, alternatives, newText) => {
