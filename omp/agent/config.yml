@@ -268,4 +268,4 @@ modelPreset: sol-med-smol
 completion:
   notify: off
 live:
-  inputDevice: BuiltInMicrophoneDevice
+  inputDevice: AppleUSBAudioEngine:DJI Technology Co., Ltd.:DJI MIC MINI:XSP12345678B:3
