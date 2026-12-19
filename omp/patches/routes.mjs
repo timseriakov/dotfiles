@@ -24,6 +24,10 @@ export function runPatchRoutes(ctx) {
       ["tools/browser/actions.ts", "tools/browser.ts"],
       (content) => patches.patchBrowserRelayOnly(content, { replaceAny }),
     ],
+    [
+      "stt/stt-controller.ts",
+      (content) => patches.patchSttAudioDuck(content, { replaceAny }),
+    ],
     ["cli.ts", patches.patchCliStartupPrepaint],
     ["modes/interactive-mode.ts", patches.patchInteractiveMode],
     [

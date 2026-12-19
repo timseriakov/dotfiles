@@ -64,6 +64,7 @@ import {
   patchPlannotatorReviewTailnet,
 } from "./patches/plannotator.mjs";
 import { patchBrowserRelayOnly } from "./patches/browser-policy.mjs";
+import { patchSttAudioDuck } from "./patches/stt-audio-duck.mjs";
 import { runPatchRoutes } from "./patches/routes.mjs";
 
 const home = os.homedir();
@@ -399,6 +400,7 @@ const patches = {
   ...createTuiEditorTerminalPatches(patchHelpers),
   ...createCommandRuntimePatches(patchHelpers),
   patchBrowserRelayOnly,
+  patchSttAudioDuck,
   ...createGitTuiPatches(patchHelpers),
   ...createRewindTmuxForkPatches(patchHelpers),
 };
