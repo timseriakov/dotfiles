@@ -48,16 +48,6 @@ skill://hunk-review
 
 Загружай если нужно больше деталей по конкретной команде.
 
-<!-- plannotator-inbox:start v1 · added by Plannotator. Remove it in the Inbox's Settings or with `plannotator uninstall` -->
-
-## Plannotator Inbox
-
-The person keeps a Plannotator Inbox on this computer: a window where they read what agents send and answer when they can.
-If you have a `plannotator_inbox` tool or a `plannotator-inbox` MCP server, use its `send_message` when the person isn't here to answer in this chat: to ask a decision only they can make (as a `:::question` block), or to hand over finished long work (put the files to read in `attachments`). Then keep working.
-Their reply comes back to this session by itself where your agent supports that; otherwise read the thread later with `read_thread`. When they are here, ask in this chat instead.
-
-<!-- plannotator-inbox:end -->
-
 ## Plannotator links — Tailscale first
 
 The user often opens links from a phone over Tailscale. Every user-facing Plannotator link, including Inbox thread links, MUST use the available tailnet HTTPS URL, never localhost/127.0.0.1. For Inbox, obtain `tailnet_url` from `plannotator inbox status --json` and preserve the original path, query, and `#thread=...` fragment. Tool responses may expose localhost as `url` even when `tailnet_url` is available: do not copy that local URL. Never guess a hostname or port. If no tailnet URL is available, report that blocker explicitly rather than presenting localhost as a remotely usable link. Keep loopback addresses for internal API calls and health checks.
