@@ -19,8 +19,9 @@ function replaceAny(content, alternatives, newText, label) {
 
 const source = `async function invokeBrowser(parameters, session) {\n\tconst parsed = browserSchema(parameters);\n\tif (parsed instanceof type.errors) {\n\t\tthrow new ToolError(\`browser received invalid arguments: \${parsed.summary}\`);\n\t}\n\n\tswitch (parsed.action) {}\n}`;
 
-test("requires an explicit webkit or relay and target before any browser action", () => {
+test("requires an explicit webkit or relay and target only when opening a browser", () => {
   const patched = patchBrowserRelayOnly(source, { replaceAny });
+  assert.match(patched, /if \(parsed\.action === "open"\)/);
   assert.match(patched, /const explicitWebKit = parsed\.app === "webkit"/);
   assert.match(
     patched,
@@ -31,7 +32,7 @@ test("requires an explicit webkit or relay and target before any browser action"
     /explicitWebKit \? browserKind !== "webkit" : browserKind !== "relay"/,
   );
   assert.ok(
-    patched.indexOf("const explicitWebKit") <
+    patched.indexOf('if (parsed.action === "open")') <
       patched.indexOf("switch (parsed.action)"),
   );
 });
@@ -46,7 +47,17 @@ test("replaces the previous relay-only guard without duplicating validation", ()
   assert.equal(patchBrowserRelayOnly(patched, { replaceAny }), patched);
 });
 
-test("is idempotent when the explicit-relay guard is already present", () => {
+test("replaces the previous action-agnostic guard without duplicating validation", () => {
+  const previousGuard = `\tconst explicitWebKit = parsed.app === "webkit";\n\tconst explicitRelay = parsed.app === "relay" && Boolean(parsed.target?.trim());\n\tif (!explicitWebKit && !explicitRelay) {\n\t\tthrow new ToolError("Use ego-browser by default. OMP browser fallback requires explicit app: \\"webkit\\" or app: \\"relay\\" plus an explicit target.");\n\t}\n\tconst browserKind = (await resolveBrowserKind(parsed, session)).kind;\n\tif (explicitWebKit ? browserKind !== "webkit" : browserKind !== "relay") {\n\t\tthrow new ToolError("OMP browser fallback requires the WebKit engine or browser relay.");\n\t}\n`;
+  const previous = source.replace("\n\tswitch", `${previousGuard}\tswitch`);
+  const patched = patchBrowserRelayOnly(previous, { replaceAny });
+  assert.equal(patched.match(/parsed instanceof type\.errors/g)?.length, 1);
+  assert.doesNotMatch(patched, /^\tconst explicitWebKit/m);
+  assert.match(patched, /if \(parsed\.action === "open"\)/);
+  assert.equal(patchBrowserRelayOnly(patched, { replaceAny }), patched);
+});
+
+test("is idempotent when the explicit guard is already present", () => {
   const once = patchBrowserRelayOnly(source, { replaceAny });
   assert.equal(patchBrowserRelayOnly(once, { replaceAny }), once);
 });
