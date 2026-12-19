@@ -19,6 +19,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { patchSetupGoalTailnetSources } from "./patches/plannotator-setup-goal-tailscale.mjs";
 import { patchInboxSidebarRestart } from "./patches/plannotator-inbox-sidebar-restart.mjs";
+import { patchInboxSideChatOmp } from "./patches/plannotator-side-chat-omp.mjs";
 import {
   FAVICON_NEW_FILES,
   FAVICON_RESTORED_FILES,
@@ -37,6 +38,10 @@ export const SOURCE_HASHES = {
     "7f7434518750a7674df49528bb384c930850802212844cda4121ded1a2afe306",
   "packages/inbox/components/Sidebar.tsx":
     "0dd41686bc31a4b55f8e241705dc2f010f61d15520bed6cc4fc0aee8c2af3108",
+  "packages/inbox/ask/sideButton.tsx":
+    "012a4f86d9a79e471eec83ae32e78ce6c6d3c3a4a4933d3cd071885d7055d035",
+  "packages/inbox/ask/useInboxAsk.tsx":
+    "ab4c84cba68307e2abcd4bb350bdd01c480abf4816bd05801411d2067af71f3b",
 };
 export const CACHE = path.join(
   os.homedir(),
@@ -155,6 +160,14 @@ async function prepare() {
     sourceRoot,
     "packages/inbox/components/Sidebar.tsx",
   );
+  const sideButtonPath = path.join(
+    sourceRoot,
+    "packages/inbox/ask/sideButton.tsx",
+  );
+  const useInboxAskPath = path.join(
+    sourceRoot,
+    "packages/inbox/ask/useInboxAsk.tsx",
+  );
   const original = (name) =>
     execFileSync("tar", ["-xOf", archive, `plannotator-${VERSION}/${name}`], {
       encoding: "utf8",
@@ -162,6 +175,20 @@ async function prepare() {
   const pristineCli = original("apps/hook/server/index.ts");
   const pristineGoal = original("packages/server/goal-setup.ts");
   const pristineSidebar = original("packages/inbox/components/Sidebar.tsx");
+  const pristineSideButton = original("packages/inbox/ask/sideButton.tsx");
+  const pristineUseInboxAsk = original("packages/inbox/ask/useInboxAsk.tsx");
+  for (const [name, current] of Object.entries({
+    "packages/inbox/ask/sideButton.tsx": pristineSideButton,
+    "packages/inbox/ask/useInboxAsk.tsx": pristineUseInboxAsk,
+  })) {
+    if (sha256(current) !== SOURCE_HASHES[name]) {
+      throw new Error(`Source drift at ${name}; refusing to build.`);
+    }
+  }
+  const sideChat = patchInboxSideChatOmp({
+    sideButton: pristineSideButton,
+    useInboxAsk: pristineUseInboxAsk,
+  });
   const result = verifiedPatch(pristineCli, pristineGoal, pristineSidebar);
   const faviconSources = {};
   for (const name of Object.keys(FAVICON_SOURCE_HASHES)) {
@@ -200,6 +227,18 @@ async function prepare() {
       file: sidebarPath,
       allowed: [pristineSidebar, result.sidebar],
       after: result.sidebar,
+    },
+    {
+      rel: "packages/inbox/ask/sideButton.tsx",
+      file: sideButtonPath,
+      allowed: [pristineSideButton, sideChat.sideButton],
+      after: sideChat.sideButton,
+    },
+    {
+      rel: "packages/inbox/ask/useInboxAsk.tsx",
+      file: useInboxAskPath,
+      allowed: [pristineUseInboxAsk, sideChat.useInboxAsk],
+      after: sideChat.useInboxAsk,
     },
   ];
   for (const name of Object.keys(faviconSources)) {
