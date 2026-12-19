@@ -23,7 +23,7 @@ function __drip_postexec --on-event fish_postexec
     test $seconds -gt 0; and set -a duration "$seconds с"
     set -l card ok "$program · $duration" --sound Pop --seconds 20
     if test $code -ne 0
-        set card fail "$program · $duration" -d "Код выхода: $code" --sound Purr --seconds 30
+        set card fail "$program · $duration" -d "Код выхода: $code" --sound Purr --seconds 15
     end
 
     # watching uses the inherited TMUX_PANE and the terminal app; never hold up the prompt.

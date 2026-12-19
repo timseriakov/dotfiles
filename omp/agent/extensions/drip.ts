@@ -242,7 +242,7 @@ export default function dripNotifications(pi: ExtensionAPI): void {
       "--id",
       id(ctx),
       "--seconds",
-      failed ? "30" : "20",
+      failed ? "15" : "20",
       "--sound",
       failed ? "Purr" : "Pop",
     ];
