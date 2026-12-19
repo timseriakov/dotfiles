@@ -26,13 +26,13 @@ import {
   patchPlannotatorFavicon,
 } from "./patches/plannotator-favicon.mjs";
 
-export const VERSION = "0.29.45";
-export const SOURCE_COMMIT = "81b1825cedbc457ed3ec34726f78ee76111f8160";
+export const VERSION = "0.29.47";
+export const SOURCE_COMMIT = "49e02528a321598415cc82ee7446d8192a4e50f3";
 export const ARCHIVE_SHA256 =
-  "e1533c364d6f82ab3c7ea4696346e2c4a1330176bd13b8f5ff3e27e7fd8387c0";
+  "bc9de663bb208d785b0377c146d87b322b0ad2eb0d4258c8b91e347d0ba7abdc";
 export const SOURCE_HASHES = {
   "apps/hook/server/index.ts":
-    "b1bef81db0e5c47439b2c9f2c7c837295f0aa1f4592628236012a9f841b6a59a",
+    "1e6472d1564e7cd5edcb950a9a345a78006e9a16cce5281f462f1db485b29c8b",
   "packages/server/goal-setup.ts":
     "7f7434518750a7674df49528bb384c930850802212844cda4121ded1a2afe306",
   "packages/inbox/components/Sidebar.tsx":
