@@ -403,6 +403,114 @@ class ModeOverlayTest(unittest.TestCase):
         window.close()
 
 
+class InboxModeTest(unittest.TestCase):
+    @staticmethod
+    def _load(names, namespace=None):
+        tree = ast.parse(SOURCE.read_text())
+        module = ast.Module(
+            body=[
+                node
+                for node in tree.body
+                if isinstance(node, ast.FunctionDef) and node.name in names
+            ],
+            type_ignores=[],
+        )
+        ast.fix_missing_locations(module)
+        ns = dict(namespace or {})
+        exec(compile(module, str(SOURCE), "exec"), ns)
+        return ns
+
+    @staticmethod
+    def _tab(title):
+        return types.SimpleNamespace(title=lambda: title)
+
+    def test_inbox_tab_is_detected_by_title(self):
+        ns = self._load({"_is_inbox_tab"}, {"INBOX_TITLE": "Plannotator Inbox"})
+        is_inbox = ns["_is_inbox_tab"]
+        self.assertTrue(is_inbox(self._tab("Plannotator Inbox")))
+        self.assertTrue(is_inbox(self._tab("  Plannotator Inbox\n")))
+        self.assertTrue(
+            is_inbox(self._tab("Документы Urban Prime · Plannotator Inbox"))
+        )
+        self.assertFalse(is_inbox(self._tab("Plannotator")))
+        self.assertFalse(is_inbox(None))
+
+    def test_bottom_mode_line_is_hidden_in_inbox(self):
+        class Label:
+            def __init__(self):
+                self._text = ""
+                self.visible = False
+                self.styles = []
+
+            def text(self):
+                return self._text
+
+            def setText(self, text):
+                self._text = text
+
+            def setStyleSheet(self, style):
+                self.styles.append(style)
+
+            def setFixedHeight(self, height):
+                pass
+
+            def window(self):
+                return None
+
+            def show(self):
+                self.visible = True
+
+            def hide(self):
+                self.visible = False
+
+        class Status:
+            _win_id = 1
+            txt = types.SimpleNamespace(setText=lambda text: None)
+
+            def height(self):
+                return 20
+
+            def sizeHint(self):
+                return types.SimpleNamespace(height=lambda: 20)
+
+        label = Label()
+        status = Status()
+        current = {"tab": self._tab("Plannotator Inbox")}
+        modes = types.SimpleNamespace(insert="insert", caret="caret")
+        ns = self._load(
+            {
+                "_is_inbox_tab",
+                "_should_hide_bottom_mode_line",
+                "_set_bottom_mode_line",
+            },
+            {
+                "INBOX_TITLE": "Plannotator Inbox",
+                "usertypes": types.SimpleNamespace(KeyMode=modes),
+                "_bottom_mode_by_status": {status: label},
+                "_current_tab_for_status": lambda _status: current["tab"],
+                "_bottom_mode_text": lambda mode: "-- INSERT MODE --",
+                "_bottom_mode_style": lambda mode: "insert-style",
+                "_place_bottom_mode_line": lambda _window: None,
+            },
+        )
+
+        for mode in (modes.insert, modes.caret):
+            with self.subTest(mode=mode):
+                ns["_set_bottom_mode_line"](status, mode, True)
+                self.assertFalse(label.visible)
+                self.assertEqual(label.text(), "")
+
+        current["tab"] = self._tab("Other")
+        ns["_set_bottom_mode_line"](status, modes.insert, True)
+        self.assertTrue(label.visible)
+        self.assertEqual(label.text(), "-- INSERT MODE --")
+
+        current["tab"] = self._tab("Plannotator Inbox")
+        ns["_set_bottom_mode_line"](status, modes.insert, True)
+        self.assertFalse(label.visible)
+        self.assertEqual(label.text(), "")
+
+
 class TabPositionLayoutTest(unittest.TestCase):
     """Real offscreen Qt layout check for the below-tab status."""
 

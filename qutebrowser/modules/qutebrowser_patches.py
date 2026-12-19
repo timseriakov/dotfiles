@@ -267,9 +267,47 @@ def _bottom_mode_line_height(window):
         return _below_tab_status_height(window.tabbed_browser.widget, window.status)
     return window.status.sizeHint().height()
 
+
+INBOX_TITLE = "Plannotator Inbox"
+
+
+def _is_inbox_tab(tab):
+    if tab is None:
+        return False
+    title = (tab.title() or "").strip()
+    return title == INBOX_TITLE or title.endswith(f" · {INBOX_TITLE}")
+
+
+def _current_tab_for_window(win_id):
+    try:
+        tabbed_browser = objreg.get(
+            "tabbed-browser", default=None, scope="window", window=win_id
+        )
+    except objreg.RegistryUnavailableError:
+        return None
+    if tabbed_browser is None:
+        return None
+    return tabbed_browser.widget.currentWidget()
+
+
+def _current_tab_for_status(status):
+    win_id = getattr(status, "_win_id", None)
+    if win_id is None:
+        return None
+    return _current_tab_for_window(win_id)
+
+
+def _should_hide_bottom_mode_line(active, tab):
+    return active and _is_inbox_tab(tab)
+
+
 def _set_bottom_mode_line(status, mode, active):
     label = _bottom_mode_by_status.get(status)
     if label is None:
+        return
+    if _should_hide_bottom_mode_line(active, _current_tab_for_status(status)):
+        label.hide()
+        label.setText("")
         return
     text = _bottom_mode_text(mode)
     if active and text:
