@@ -59,21 +59,23 @@ test("injects the macOS system audio ducking helper after SttState", () => {
   assert.match(patched, /process\.platform !== "darwin"/);
   assert.match(
     patched,
-    /Bun\.spawn\(\["\/usr\/bin\/osascript", "-e", "get volume settings"\]/,
+    /import \{ dlopen as dictationFFIDlopen, FFIType as DictationFFIType, ptr as dictationFFIPtr \} from "bun:ffi";/,
   );
-  assert.match(patched, /output volume:\(\\d\+\)/);
-  assert.match(patched, /output muted:\(true\|false\)/);
+  assert.match(patched, /CoreAudio\.framework\/CoreAudio/);
+  assert.match(patched, /AudioObjectGetPropertyData:/);
+  assert.match(patched, /AudioObjectSetPropertyData:/);
+  assert.match(patched, /AudioObjectHasProperty:/);
   assert.match(patched, /DICTATION_AUDIO_DUCK_RATIO = 0\.2/);
-  assert.match(
-    patched,
-    /Math\.round\(settings\.volume \* DICTATION_AUDIO_DUCK_RATIO\)/,
-  );
+  assert.match(patched, /DICTATION_AUDIO_DUCK_FADE_MS = 125/);
+  assert.match(patched, /DICTATION_AUDIO_RESTORE_FADE_MS = 1000/);
+  assert.match(patched, /progress \* progress \* \(3 - 2 \* progress\)/);
   assert.match(
     patched,
     /logger\.debug\("stt: system audio duck failed", \{ error \}\)/,
   );
   assert.match(patched, /process\.once\("exit"/);
-  assert.match(patched, /Bun\.spawnSync\(\["\/usr\/bin\/osascript", "-e"/);
+  assert.match(patched, /getDictationCoreAudio\(\)\?\.write\(originalVolume\)/);
+  assert.ok(!patched.includes("osascript"));
 });
 
 test("ducks while recording and restores on transcribing and idle", () => {
