@@ -88,6 +88,7 @@
     contextAllowlist: "quteTranslateSelectionTooltip.contextAllowlist",
   };
 
+  const DENY_HOSTS = ["pmx.wampus-matrix.ts.net"];
   const DENY_LOCALHOST_PORT_PREFIXES = ["localhost:5", "127.0.0.1:5"];
 
   const DENY_SUBSTRINGS = [
@@ -253,6 +254,14 @@
     const text = e && e.detail ? String(e.detail) : "";
     if (!text) {
       console.log("[Translate Tooltip] No translation text provided");
+      return;
+    }
+    if (
+      !TEST_MODE &&
+      (isLocationDenied(location.host, location.pathname) ||
+        isPlannotatorInbox())
+    ) {
+      hideTooltip("denied");
       return;
     }
     hideTooltip("manual");
@@ -1617,9 +1626,11 @@
 
   function isLocationDenied(hostWithPort, pathname) {
     const host = String(hostWithPort || "").toLowerCase();
+    const hostname = host.replace(/:\d+$/, "");
     const path = String(pathname || "").toLowerCase();
     const disabledHosts = getStoredStringArray(STORAGE_KEYS.disabledHosts, []);
     if (
+      DENY_HOSTS.includes(hostname) ||
       DENY_LOCALHOST_PORT_PREFIXES.some((prefix) => host.startsWith(prefix)) ||
       disabledHosts.some(
         (h) => typeof h === "string" && h.toLowerCase() === host,

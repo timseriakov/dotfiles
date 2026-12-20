@@ -528,6 +528,56 @@ test("does not dispatch inside the Plannotator Inbox", async () => {
   dom.window.close();
 });
 
+test("does not dispatch on the Plannotator tailnet host on any port", async () => {
+  for (const port of [50301, 63074]) {
+    const dom = createDom({
+      url: `https://pmx.wampus-matrix.ts.net:${port}/thread`,
+      testMode: false,
+    });
+    let calls = 0;
+    const window = loadScript(dom, {
+      GM_xmlhttpRequest: () => {
+        calls += 1;
+        return { abort() {} };
+      },
+    });
+
+    const target = window.document.getElementById("root");
+    stubSelection(window, { text: "Hello world", target });
+    target.dispatchEvent(
+      new window.MouseEvent("mouseup", {
+        bubbles: true,
+        clientX: 40,
+        clientY: 40,
+      }),
+    );
+    await wait(380);
+
+    assert.equal(calls, 0);
+    dom.window.close();
+  }
+});
+
+test("does not show manual qute-translate-show on the Plannotator host", async () => {
+  const dom = createDom({
+    url: "https://pmx.wampus-matrix.ts.net:50301/thread",
+    testMode: false,
+  });
+  const window = loadScript(dom, {
+    GM_xmlhttpRequest: () => ({ abort() {} }),
+  });
+
+  window.document.dispatchEvent(
+    new window.CustomEvent("qute-translate-show", { detail: "Привет" }),
+  );
+
+  assert.equal(
+    window.document.querySelector("[data-qute-translate-selection-tooltip]"),
+    null,
+  );
+  dom.window.close();
+});
+
 test("does not send already-Russian selections to backend at runtime", async () => {
   const dom = createDom({ url: "https://example.com/", testMode: false });
   let calls = 0;
