@@ -16,6 +16,100 @@ export function createStatusBandPatches(ctx) {
     ).content;
   }
 
+  function patchStatusFormat(content) {
+    return replaceAny(
+      content,
+      [
+        `/** How full the context window reads. */
+export type ContextLevel = "normal" | "warning" | "purple" | "error";
+
+/** Level thresholds: a level starts at its percent or its token count, whichever comes first. */
+const CONTEXT_LEVELS: readonly { level: ContextLevel; percent: number; tokens: number }[] = [
+	{ level: "error", percent: 90, tokens: 500_000 },
+	{ level: "purple", percent: 70, tokens: 270_000 },
+	{ level: "warning", percent: 50, tokens: 150_000 },
+];
+
+export function contextLevel(percent: number, window: number): ContextLevel {
+	if (!Number.isFinite(percent) || percent <= 0) return "normal";
+	for (const { level, percent: atPercent, tokens } of CONTEXT_LEVELS) {
+		const start = Number.isFinite(window) && window > 0 ? Math.min(atPercent, (tokens / window) * 100) : atPercent;
+		if (percent >= start) return level;
+	}
+	return "normal";
+}
+
+/** Theme color of a context level. */
+export function contextColor(level: ContextLevel): string {
+	switch (level) {
+		case "error":
+			return "error";
+		case "purple":
+			return "thinkingHigh";
+		case "warning":
+			return "warning";
+		default:
+			return "statusLineContext";
+	}
+}`,
+        `/** How full the context window reads. */
+export type ContextLevel = "normal" | "warning" | "error";
+
+/** Level thresholds by percentage of the window: 50% warns, 80% errors. */
+const CONTEXT_LEVELS: readonly { level: ContextLevel; percent: number }[] = [
+	{ level: "error", percent: 80 },
+	{ level: "warning", percent: 50 },
+];
+
+export function contextLevel(percent: number, _window: number): ContextLevel {
+	if (!Number.isFinite(percent) || percent <= 0) return "normal";
+	for (const { level, percent: atPercent } of CONTEXT_LEVELS) {
+		if (percent >= atPercent) return level;
+	}
+	return "normal";
+}
+
+/** Theme color of a context level. */
+export function contextColor(level: ContextLevel): string {
+	switch (level) {
+		case "error":
+			return "error";
+		case "warning":
+			return "warning";
+		default:
+			return "statusLineContext";
+	}
+}`,
+      ],
+      `/** How full the context window reads. */
+export type ContextLevel = "normal" | "purple" | "warning" | "error";
+
+/** Context color thresholds: 15% purple, 21% yellow, above 41% red. */
+export function contextLevel(percent: number, _window: number): ContextLevel {
+	if (!Number.isFinite(percent) || percent <= 0) return "normal";
+	if (percent > 41) return "error";
+	if (percent >= 21) return "warning";
+	if (percent >= 15) return "purple";
+	return "normal";
+}
+
+/** Theme color of a context level. */
+export function contextColor(level: ContextLevel): string {
+	switch (level) {
+		case "error":
+			return "error";
+		case "purple":
+			return "thinkingHigh";
+		case "warning":
+			return "warning";
+		default:
+			return "statusLineContext";
+	}
+}`,
+      "status context threshold sequence",
+    ).content;
+  }
+
   function patchStatusSegments(content) {
     let out = content;
     out = out.replace(
@@ -248,6 +342,7 @@ export function createStatusBandPatches(ctx) {
   }
 
   return {
+    patchStatusFormat,
     patchWorkingTitle,
     patchQuietWelcomeStartup,
     patchWelcomeFrame,

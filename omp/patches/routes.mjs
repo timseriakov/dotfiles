@@ -61,6 +61,7 @@ export function runPatchRoutes(ctx) {
     ["config/keybindings/app-keybindings.ts", patches.patchKeybindingsConfig],
     ["ui/composer/vim.ts", patches.patchVimRuLayout],
     ["modes/view-model/status-line/types.ts", patches.patchStatusLineTypes],
+    ["ui/status/format.ts", patches.patchStatusFormat],
     ["ui/status/segments.ts", patches.patchStatusSegments],
     ["ui/status/status-line.tsx", patches.patchStatusLineSubagentBadge],
     ["ui/status/status-line.tsx", patches.patchStatusPriorities],
