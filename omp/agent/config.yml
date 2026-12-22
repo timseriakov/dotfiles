@@ -30,7 +30,7 @@ stt:
   language: ru
 compaction:
   enabled: true
-  thresholdPercent: 60
+  thresholdPercent: 30
   keepRecentTokens: 30000
   midTurnEnabled: true
   idleEnabled: true
@@ -38,9 +38,9 @@ compaction:
   idleTimeoutSeconds: 180
   methodOrder:
     - remote
-    - smolscan
     - soft
     - shake
+    - smolscan
   idleMethodOrder:
     - smolscan
     - spotlight
