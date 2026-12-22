@@ -155,6 +155,28 @@ so any app binding on `Ctrl+W` also hijacks Alt+Backspace. That is why the OMP g
 `alt+g` (`omp/agent/keybindings.yml` → `app.git.open`), not `ctrl+w`. Pick another key instead
 of touching the remap.
 
+## OMP Kitty Images in tmux — focus-events + retransmit
+
+tmux forwards Kitty graphics passthrough (`\x1b_G`) only to clients currently viewing that
+pane's window/session. If the pane is hidden, zoomed away, or redrawn when OMP uploads an
+image, tmux drops the upload and virtual placement without replaying it. pi-tui still marks
+the image `held`, leaving permanent blank `U+10EEEE` placeholder cells (blank cards/rows).
+This is an architectural tmux/pi-tui interaction, not broken Kitty detection or yazi.
+
+- Keep `set -g focus-events on` in `.tmux.conf` and the live server (`tmux show-options -g focus-events`).
+  Do not restore the old `off` workaround; tmux sends focus events only to apps that request
+  `?1004h`, and the literal `[I`/`[O` issue came from apps that requested focus mode without
+  handling it.
+- `omp/patches/kitty-focus-retransmit.mjs` (wired via `omp/patches/routes.mjs` and
+  `omp/apply-omp-monkey-patches.mjs`) adds `TerminalImages.invalidate()`, requests focus
+  reporting for inline/multiplexer sessions, and on focus-in clears `held`/virtual cache
+  then calls `backend.requestRender()` so visible images are uploaded/placed again.
+- After OMP updates, reapply patches/rebuild `dist/cli.js` and run
+  `node --test omp/patches/kitty-focus-retransmit.test.mjs`; the running OMP process must be
+  restarted to load the rebuilt bundle.
+- Already-lost placeholders in tmux scrollback/history cannot be healed by focus-in; only
+  images present in the current frame are retransmitted.
+
 ## Hunk — live diff review with agents
 
 Hunk (`hunk diff` / `hunk show`) — интерактивный просмотрщик diff'ов в терминале.
