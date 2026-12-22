@@ -158,3 +158,4 @@ cliamp/playlists/audio/*.mp3
 /omp/agent/ghidra-projects/
 
 /omp/agent/session-pins.json.lock
+/omp/agent/agent.db.spotlight-access.lock
