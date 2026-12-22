@@ -103,6 +103,8 @@ export function runPatchRoutes(ctx) {
   // package; the old pi-tui source routes have no target here (see AGENTS.md).
   patchTuiFile("term/painters/editor.ts", patches.patchEditorGhostGap);
   patchTuiFile("term/painters/status.ts", patches.patchStatusFit);
+  patchTuiFile("driver/images/store.ts", patches.patchTerminalImagesInvalidate);
+  patchTuiFile("host.ts", patches.patchHostFocusRetransmit);
   const piAiRoutes = [
     ["types.ts", patches.patchPiAiTypes],
     ["providers/openai-completions.ts", patches.patchPiAiOpenAICompletions],

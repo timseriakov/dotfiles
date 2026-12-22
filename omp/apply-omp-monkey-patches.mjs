@@ -42,6 +42,7 @@ import { createWorkingSpacingPatches } from "./patches/working-spacing.mjs";
 import { createComposerDetailsPatches } from "./patches/composer-details.mjs";
 import { createDictationSubmitPatches } from "./patches/dictation-submit.mjs";
 import { createAttachmentPreviewPatches } from "./patches/attachment-preview.mjs";
+import { createKittyFocusRetransmitPatches } from "./patches/kitty-focus-retransmit.mjs";
 import { createUserMessageImagePatches } from "./patches/user-message-images.mjs";
 import { createStatusBandPatches } from "./patches/status-band.mjs";
 import { createUiComponentPatches } from "./patches/ui-components.mjs";
@@ -391,6 +392,7 @@ const patches = {
   ...createStatusLinePatches(patchHelpers),
   ...createStatusBandPatches(patchHelpers),
   ...createAttachmentPreviewPatches(patchHelpers),
+  ...createKittyFocusRetransmitPatches(patchHelpers),
   ...createUserMessageImagePatches(patchHelpers),
   ...createComposerDetailsPatches(patchHelpers),
   ...createDictationSubmitPatches(patchHelpers),
