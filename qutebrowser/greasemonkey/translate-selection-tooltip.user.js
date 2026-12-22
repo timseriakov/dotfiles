@@ -17,6 +17,11 @@
 (function () {
   "use strict";
 
+  if (window.__quteTranslateSelectionTooltipInstalled) {
+    return;
+  }
+  window.__quteTranslateSelectionTooltipInstalled = true;
+
   class LruTtlCache {
     constructor(maxEntries, ttlMs) {
       this._max = maxEntries;

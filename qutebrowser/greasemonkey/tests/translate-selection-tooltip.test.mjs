@@ -558,6 +558,41 @@ test("does not dispatch on the Plannotator tailnet host on any port", async () =
   }
 });
 
+test("handles duplicate userscript injection without duplicate requests", async () => {
+  const dom = createDom({ url: "https://example.com/", testMode: false });
+  let calls = 0;
+  const window = loadScript(dom, {
+    GM_xmlhttpRequest: (options) => {
+      calls += 1;
+      setTimeout(() => {
+        options.onload({
+          status: 200,
+          responseText: JSON.stringify({
+            requestId: JSON.parse(options.data).requestId,
+            translation: "Привет мир",
+          }),
+        });
+      }, 0);
+      return { abort() {} };
+    },
+  });
+  window.eval(SCRIPT_SOURCE);
+
+  const target = window.document.getElementById("root");
+  stubSelection(window, { text: "Hello world", target });
+  target.dispatchEvent(
+    new window.MouseEvent("mouseup", {
+      bubbles: true,
+      clientX: 40,
+      clientY: 40,
+    }),
+  );
+  await wait(380);
+
+  assert.equal(calls, 1);
+  dom.window.close();
+});
+
 test("does not show manual qute-translate-show on the Plannotator host", async () => {
   const dom = createDom({
     url: "https://pmx.wampus-matrix.ts.net:50301/thread",
