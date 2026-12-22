@@ -19,6 +19,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { patchSetupGoalTailnetSources } from "./patches/plannotator-setup-goal-tailscale.mjs";
 import { patchInboxSidebarRestart } from "./patches/plannotator-inbox-sidebar-restart.mjs";
+import { patchInboxUpdateChecksOff } from "./patches/plannotator-inbox-update-checks-off.mjs";
 import { patchInboxSideChatOmp } from "./patches/plannotator-side-chat-omp.mjs";
 import {
   FAVICON_NEW_FILES,
@@ -36,6 +37,8 @@ export const SOURCE_HASHES = {
     "1e6472d1564e7cd5edcb950a9a345a78006e9a16cce5281f462f1db485b29c8b",
   "packages/server/goal-setup.ts":
     "7f7434518750a7674df49528bb384c930850802212844cda4121ded1a2afe306",
+  "packages/server/inbox-updates.ts":
+    "85e65677eac231ac1079ff1a1c59742dd8f388c9457b8de34bcaed14600e9ff6",
   "packages/inbox/components/Sidebar.tsx":
     "0dd41686bc31a4b55f8e241705dc2f010f61d15520bed6cc4fc0aee8c2af3108",
   "packages/inbox/ask/sideButton.tsx":
@@ -177,9 +180,11 @@ async function prepare() {
   const pristineSidebar = original("packages/inbox/components/Sidebar.tsx");
   const pristineSideButton = original("packages/inbox/ask/sideButton.tsx");
   const pristineUseInboxAsk = original("packages/inbox/ask/useInboxAsk.tsx");
+  const pristineInboxUpdates = original("packages/server/inbox-updates.ts");
   for (const [name, current] of Object.entries({
     "packages/inbox/ask/sideButton.tsx": pristineSideButton,
     "packages/inbox/ask/useInboxAsk.tsx": pristineUseInboxAsk,
+    "packages/server/inbox-updates.ts": pristineInboxUpdates,
   })) {
     if (sha256(current) !== SOURCE_HASHES[name]) {
       throw new Error(`Source drift at ${name}; refusing to build.`);
@@ -189,6 +194,7 @@ async function prepare() {
     sideButton: pristineSideButton,
     useInboxAsk: pristineUseInboxAsk,
   });
+  const inboxUpdates = patchInboxUpdateChecksOff(pristineInboxUpdates);
   const result = verifiedPatch(pristineCli, pristineGoal, pristineSidebar);
   const faviconSources = {};
   for (const name of Object.keys(FAVICON_SOURCE_HASHES)) {
@@ -227,6 +233,12 @@ async function prepare() {
       file: sidebarPath,
       allowed: [pristineSidebar, result.sidebar],
       after: result.sidebar,
+    },
+    {
+      rel: "packages/server/inbox-updates.ts",
+      file: path.join(sourceRoot, "packages/server/inbox-updates.ts"),
+      allowed: [pristineInboxUpdates, inboxUpdates],
+      after: inboxUpdates,
     },
     {
       rel: "packages/inbox/ask/sideButton.tsx",
