@@ -19,7 +19,7 @@ Then check `agent-desktop status` and `agent-desktop permissions` read-only as n
 ## Permission checks
 
 - If permissions are unknown, use `agent-desktop permissions` for its read-only status. Do not use `--request`, `--guide`, or open System Settings unless the user requests that permission flow. Screen Recording is needed only for screenshots; Accessibility is needed for native UI access; Automation may be required by specific commands.
-- Use the `mac-use-mcp` permission check only when selecting that fallback or checking its own state. MCP access goes through MCPProxy only.
+- Use the `mac-use-mcp` permission check only when selecting that fallback or checking its own state.
 
 Use this table only after choosing the `mac-use-mcp` fallback above; native desktop tasks default to Agent Desktop.
 
@@ -71,5 +71,5 @@ Need webpage content, DOM, forms, or website controls. Use `ego-browser` and its
 
 Need an existing Helium tab because ego-browser is unsuitable. Use OMP Browser Relay only with per-call `app.relay=true` and an explicit intended `app.target`.
 
-Use `mac-use-mcp` via MCPProxy only if Agent Desktop lacks the required native capability, never to bypass permission denial.
+Use `mac-use-mcp` only if Agent Desktop lacks the required native capability, never to bypass permission denial.
 ```

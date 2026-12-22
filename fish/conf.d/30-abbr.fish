@@ -177,12 +177,6 @@ abbr -a picd 'cd ~/dev/dotfiles/pi/agent/'
 abbr -a picdj 'cd ~/dev/dotfiles/pi/agent/ && yazi'
 abbr -a pir 'pi -r'
 
-## MCPProxy
-abbr -a mp mcpproxy
-abbr -a mp-fix '$HOME/dev/dotfiles/mcpproxy/fix-mcpproxy.sh'
-abbr -a mp-restart '$HOME/dev/dotfiles/mcpproxy/fix-mcpproxy.sh'
-abbr -a mp-up 'brew install smart-mcp-proxy/mcpproxy/mcpproxy'
-
 ## Other
 abbr -a ag 'npx -y @augmentcode/auggie --rules $HOME/dev/claude/CLAUDE.md'
 abbr -a agc 'npx -y @augmentcode/auggie session continue --rules $HOME/dev/claude/CLAUDE.md'

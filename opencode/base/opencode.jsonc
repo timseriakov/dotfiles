@@ -29,11 +29,6 @@
   "share": "disabled",
 
   "mcp": {
-    "mcpproxy": {
-      "url": "http://localhost:8080/mcp/",
-      "type": "remote",
-      "enabled": true,
-    },
     "playwriter": {
       "command": ["playwriter"],
       "type": "local",

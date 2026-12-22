@@ -46,9 +46,6 @@ karabiner/automatic_backups
 
 .gemini-clipboard
 
-mcpproxy/config.db
-mcpproxy/config.db.backup*
-
 __pycache__/
 qutebrowser/userscripts/qpw
 
@@ -153,7 +150,6 @@ handy/settings_store.json
 /agent/
 
 cliamp/playlists/audio/*.mp3
-mcpproxy/instance-id
 /omp/agent/skill-descriptions.db.lock
 
 # OMP generated local state and analysis workspaces
@@ -161,6 +157,4 @@ mcpproxy/instance-id
 /omp/agent/memories/
 /omp/agent/ghidra-projects/
 
-# MCPProxy automatic configuration backup
-/mcpproxy/mcp_config.json.bak
 /omp/agent/session-pins.json.lock

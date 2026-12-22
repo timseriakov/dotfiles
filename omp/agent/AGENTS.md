@@ -8,7 +8,7 @@ Native macOS desktop accessibility and UI actions default to Agent Desktop. Read
 
 - Web pages and browser automation: default to `ego-browser` (`ego-browser skill` for its current guide). Agent Desktop is not a webpage tool. Use Helium through OMP Browser Relay only when the task needs an existing Helium tab or ego-browser is unsuitable, and only with per-call `app.relay=true` plus an explicit intended `app.target`; never target a random/foreground tab or enable Relay globally.
 - OMP's built-in WebKit engine (ABKit) is allowed only via an explicit `app: "webkit"` call. Use it for quick anonymous local checks, simple scraping, disposable isolated sessions, or WebKit-specific rendering; do not use OMP browser auto/own/Tern/Chromium modes. Switch to `ego-browser` for logins/sessions, complex web apps, Chromium-only APIs, or when WebKit lacks an API or misrenders.
-- Check permissions read-only when unknown. Do not request/grant permissions or open System Settings unless the user explicitly asks. MCP calls go through MCPProxy only.
+- Check permissions read-only when unknown. Do not request/grant permissions or open System Settings unless the user explicitly asks.
 
 ## Hunk — live diff review (используй автоматически)
 

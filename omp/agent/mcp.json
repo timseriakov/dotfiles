@@ -30,11 +30,6 @@
         "clientId": "thSYlmCoSwwPyJWqcztmYLTjFRmUGeyb",
         "resource": "https://doop.design"
       }
-    },
-    "mcpproxy": {
-      "url": "http://127.0.0.1:8080/mcp/",
-      "type": "http",
-      "lifecycle": "lazy"
     }
   }
 }
