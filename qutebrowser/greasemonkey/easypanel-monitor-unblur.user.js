@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         Easypanel Hide License Upsells
 // @namespace    qutebrowser
-// @version      2.2.0
+// @version      2.3.0
 // @description  Убирает блюр на странице мониторинга и скрывает upsell лицензии Easypanel.
 // @author       tim
 // @match        https://easypanel.host/*
 // @match        https://*.easypanel.host/*
+// @match        https://ep.urbanprime.ge/*
 // @run-at       document-start
 // @noframes
 // @grant        none
