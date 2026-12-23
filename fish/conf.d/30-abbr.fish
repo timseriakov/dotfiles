@@ -12,7 +12,8 @@ abbr -a op open
 abbr -a 'o.' 'open .'
 abbr -a ef 'exec fish'
 abbr -a dev 'cd ~/dev'
-abbr -a dl 'z dl'
+abbr -a dl 'cd ~/dl'
+abbr -a my 'cd ~/dev/my'
 abbr -a zd 'cd ~/dev/dotfiles'
 abbr -a do 'cd ~/dev/dotfiles'
 
@@ -170,12 +171,6 @@ abbr -a щсс 'omp -c'
 abbr -a щкк 'omp -r'
 abbr -a щь omp
 abbr -a щьк 'omp -r'
-
-## Pi
-abbr -a pi-up 'npm install -g @mariozechner/pi-coding-agent'
-abbr -a picd 'cd ~/dev/dotfiles/pi/agent/'
-abbr -a picdj 'cd ~/dev/dotfiles/pi/agent/ && yazi'
-abbr -a pir 'pi -r'
 
 ## Other
 abbr -a ag 'npx -y @augmentcode/auggie --rules $HOME/dev/claude/CLAUDE.md'
