@@ -13,6 +13,7 @@ const COMPUTE_BEFORE = `    return deriveInboxUpdate({
       state: readUpdateState(options.dataDir),
       result: readAutoUpdateResult(options.dataDir),
       now: now(),
+      staged: stagingAllowed() ? (readStaged(options.dataDir)?.manifest.version ?? null) : null,
     });`;
 const COMPUTE_AFTER = `    const state = readUpdateState(options.dataDir);
     // local patch: with update checks off, an explicitly checked release is not offered.
@@ -25,6 +26,7 @@ const COMPUTE_AFTER = `    const state = readUpdateState(options.dataDir);
       state,
       result: readAutoUpdateResult(options.dataDir),
       now: now(),
+      staged: stagingAllowed() ? (readStaged(options.dataDir)?.manifest.version ?? null) : null,
     });`;
 
 export function patchInboxUpdateChecksOff(inboxUpdates) {

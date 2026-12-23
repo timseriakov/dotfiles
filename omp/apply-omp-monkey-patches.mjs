@@ -51,6 +51,7 @@ import { createTuiEditorTerminalPatches } from "./patches/tui-editor-terminal.mj
 import { createCommandRuntimePatches } from "./patches/commands-runtime.mjs";
 import { createGitTuiPatches } from "./patches/git-tui.mjs";
 import { createRewindTmuxForkPatches } from "./patches/rewind-tmux-fork.mjs";
+import { patchPlannotatorMessagePicker } from "./patches/plannotator-message-picker.mjs";
 import {
   patchPlannotatorAIGuard,
   patchPlannotatorAnnouncement,
@@ -450,6 +451,7 @@ try {
       patchPlannotatorReviewTailnet,
       patchPlannotatorInboxBranch,
       patchPlannotatorPhaseBranch,
+      patchPlannotatorMessagePicker,
     },
   });
   console.log("OMP monkey patches applied.");

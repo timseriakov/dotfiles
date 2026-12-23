@@ -143,3 +143,26 @@ test("19.3 pi-ai service tiers keep the devin lane and add the OmniRoute Luna fa
   );
   assert.equal(applied.patchPiAiTypes(once), once);
 });
+
+test("19.8.11 service tier keeps Fireworks Nexus and always gives OmniRoute Luna priority", () => {
+  const source = `export function serviceTierForModel(
+\tsettings: Settings,
+\tmodel: Model,
+\ttiers: ServiceTierByFamily,
+): ServiceTier | undefined {
+\tif (model.provider === "fireworks" || model.provider === "fireworks-nexus") {
+\t\treturn cfgProvidersFireworksTier.get(settings) === "priority" &&
+\t\t\t!isFireworksFastModelId(model.id) &&
+\t\t\tshouldSendServiceTier("priority", model)
+\t\t\t? "priority"
+\t\t\t: undefined;
+\t}
+\treturn resolveModelServiceTier(tiers, model);
+}`;
+  const once = applied.patchModelControlsLunaPriority(source);
+  assert.match(
+    once,
+    /\tif \(model\.provider === "omniroute" && model\.id === "cx\/gpt-6-luna"\) return "priority";\n\tif \(model\.provider === "fireworks" \|\| model\.provider === "fireworks-nexus"\)/,
+  );
+  assert.equal(applied.patchModelControlsLunaPriority(once), once);
+});

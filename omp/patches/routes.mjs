@@ -227,6 +227,22 @@ export function runPatchRoutes(ctx) {
       (content) =>
         patches.patchPlannotatorNotifications(content, { replaceAny }),
     ],
+    [
+      path.join(
+        home,
+        ".omp/plugins/node_modules/@plannotator/pi-extension/index.ts",
+      ),
+      "add Plannotator message picker command",
+      (content) => patches.patchPlannotatorMessagePicker(content),
+    ],
+    [
+      path.join(
+        home,
+        ".omp/agent/npm/node_modules/@plannotator/pi-extension/index.ts",
+      ),
+      "add Plannotator message picker command (npm copy)",
+      (content) => patches.patchPlannotatorMessagePicker(content),
+    ],
   ];
   for (const [target, label, patch] of pluginRoutes)
     patchAbsoluteFile(target, label, patch);

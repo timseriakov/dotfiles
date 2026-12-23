@@ -357,6 +357,8 @@ export function patchPlannotatorNotifications(content, { replaceAny }) {
   ]) {
     const old = `sessionOpenedMessage("${label}", session.url)`;
     const updated = `sessionOpenedMessage("${label}", session.url, session)`;
+    const selectedMessage = `sessionOpenedMessage(selectedMessageId ? "Message annotation opened" : "${label}", session.url, session)`;
+    if (content.includes(selectedMessage)) continue;
     content = replaceAny(
       content,
       [old],
