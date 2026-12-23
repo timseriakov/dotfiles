@@ -17,6 +17,15 @@ const server = Bun.serve({
       const body = await request.json();
       body.stream = false;
 
+      // DeepSeek 4.1 Flash reasons by default and can spend the whole reply
+      // budget on reasoning_content, leaving Dayflow with empty content.
+      if (
+        typeof body.model === "string" &&
+        body.model.startsWith("opencode-go/deepseek-v4.1-flash")
+      ) {
+        body.thinking = { type: "disabled" };
+      }
+
       const headers = {
         "content-type": "application/json",
         accept: "application/json",
