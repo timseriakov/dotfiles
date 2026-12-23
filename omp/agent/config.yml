@@ -28,6 +28,7 @@ images:
 stt:
   enabled: true
   language: ru
+steeringTarget: aside
 compaction:
   enabled: true
   thresholdPercent: 30
