@@ -7,6 +7,8 @@ local tmuxSeshLauncher = require("tmux_sesh_launcher")
 tmuxSeshLauncher.init()
 local carambaWhiskyGuard = require("caramba_whisky_guard")
 carambaWhiskyGuard.init()
+local dayflowIdleGuard = require("dayflow_idle_guard")
+dayflowIdleGuard.start()
 
 -- Auto-reload Hammerspoon config on change
 local function reloadConfig(files)
