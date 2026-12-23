@@ -24,7 +24,10 @@ if status is-interactive
         end
 
         if /bin/bash -c 'read -t 3 -n 1 -p "Starting tmux in 3 seconds... (n to skip) " key; echo; if [[ "$key" == "n" || "$key" == "N" ]]; then exit 1; fi'
-            if tmux has-session 2>/dev/null
+            # Always land SSH/Moshi auto-attach in `up`, even when another client is there.
+            if tmux has-session -t up 2>/dev/null
+                exec tmux attach-session -t up
+            else if tmux has-session 2>/dev/null
                 exec tmux attach
             else
                 exec tmux
