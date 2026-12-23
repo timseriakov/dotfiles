@@ -16,6 +16,10 @@
       "command": "/Applications/Dayflow.app/Contents/Helpers/dayflow",
       "args": ["mcp"]
     },
+    "svgdiagram": {
+      "command": "/Users/tim/.volta/bin/svgdiagram",
+      "args": ["mcp"]
+    },
     "doop": {
       "url": "https://doop.design/mcp",
       "type": "http",
