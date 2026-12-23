@@ -135,7 +135,7 @@
     "api_processing": false,
     "api_timestamps": false,
     "app_model_switching": false,
-    "appearance": false,
+    "appearance": true,
     "appearance_theme": "system",
     "auto_languages": [],
     "backup_microphone": false,
@@ -164,7 +164,7 @@
     "double_tap_modifiers": false,
     "drop_transcribe": false,
     "failure_notices": false,
-    "faster_live_text": false,
+    "faster_live_text": true,
     "filler_words": false,
     "follow_live_transcript": true,
     "gnome_annotate": false,
@@ -230,7 +230,7 @@
     "movable_meeting_capsules": true,
     "neutral_voice": false,
     "new_settings_window": true,
-    "new_settings_window_agents_done": false,
+    "new_settings_window_agents_done": true,
     "new_settings_window_icons": "all",
     "notch_indicator": false,
     "only_my_languages": false,
@@ -272,7 +272,7 @@
     "spoken_formatting": true,
     "spoken_symbols": true,
     "standalone_special_keys": false,
-    "start_in_menu_bar": false,
+    "start_in_menu_bar": true,
     "stop_any_call_recording": false,
     "stop_phrase": false,
     "stop_phrase_text": "stop dictation",
@@ -292,7 +292,7 @@
     "vocabulary_files": false,
     "vocabulary_menu": false,
     "vocabulary_spellings": false,
-    "voice_isolation": false,
+    "voice_isolation": true,
     "voice_prompt": false,
     "voice_prompt_phrase": "rewrite this",
     "voice_remote": false,
@@ -319,13 +319,14 @@
     "output_folder": null,
     "providers": [],
     "recording_indicator_corner": "top_right",
+    "recording_indicator_display": "1",
     "retention": "week",
     "show_recording_indicator": true,
     "speaker_names": true,
     "stop_when_call_ends": true,
     "summaries": "opencode"
   },
-  "microphone": null,
+  "microphone": "DJI MIC MINI",
   "migrations": [
     "streaming-english-model",
     "annotate-on-by-default",
@@ -449,7 +450,7 @@
   "terminal_paste_hotkey": null,
   "transcription": {
     "language": "ru",
-    "model": "gigaam_v3"
+    "model": "nemotron_3_5_asr"
   },
   "transcription_device": "auto",
   "transcription_recents": [
@@ -459,15 +460,19 @@
     },
     {
       "language": "ru",
+      "model": "gigaam_v3"
+    },
+    {
+      "language": "ru",
       "model": "whisper_large_v3_turbo"
     },
     {
       "language": "ru",
-      "model": "nemotron_3_5_asr"
+      "model": "fluid_speech_pro"
     },
     {
       "language": "ru",
-      "model": "gigaam_v3"
+      "model": "nemotron_3_5_asr"
     }
   ],
   "translate_hotkey": null,
