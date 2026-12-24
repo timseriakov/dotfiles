@@ -35,14 +35,16 @@ compaction:
   keepRecentTokens: 30000
   midTurnEnabled: true
   idleEnabled: true
-  idleThresholdTokens: 150000
-  idleTimeoutSeconds: 180
+  idleThresholdTokens: 100000
+  idleTimeoutSeconds: 60
   methodOrder:
     - remote
     - soft
     - shake
     - smolscan
   idleMethodOrder:
+    - remote
+    - soft
     - smolscan
     - spotlight
     - shake
