@@ -166,3 +166,21 @@ test("19.8.11 service tier keeps Fireworks Nexus and always gives OmniRoute Luna
   );
   assert.equal(applied.patchModelControlsLunaPriority(once), once);
 });
+
+test("19.8.12 serviceTierFamily preserves devin detection and only gives OmniRoute Luna an OpenAI family", () => {
+  const source = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
+\tif (model.api === "devin-agent") {
+\t\treturn model.priorityLane !== undefined || model.serviceTiers?.includes("priority") === true
+\t\t\t? "devin"
+\t\t\t: undefined;
+\t}
+\tconst provider = model.provider;
+\tif (provider === "openrouter") {`;
+  const once = applied.patchPiAiTypes(source);
+  assert.match(once, /model\.api === "devin-agent"/);
+  assert.match(
+    once,
+    /\tif \(model\.provider === "omniroute"\) return model\.id === "cx\/gpt-6-luna" \? "openai" : undefined;\n\tconst provider = model\.provider;/,
+  );
+  assert.equal(applied.patchPiAiTypes(once), once);
+});

@@ -162,6 +162,24 @@ export function createInstalledAiPlannotatorPatches(ctx) {
   }
 
   function patchPiAiTypes(content) {
+    // 19.8.12 expanded the devin-agent lane and switched on model identity.
+    const current19812 = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
+	if (model.api === "devin-agent") {
+		return model.priorityLane !== undefined || model.serviceTiers?.includes("priority") === true
+			? "devin"
+			: undefined;
+	}
+	const provider = model.provider;
+	if (provider === "openrouter") {`;
+    const patched19812 = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
+	if (model.api === "devin-agent") {
+		return model.priorityLane !== undefined || model.serviceTiers?.includes("priority") === true
+			? "devin"
+			: undefined;
+	}
+	if (model.provider === "omniroute") return model.id === "cx/gpt-6-luna" ? "openai" : undefined;
+	const provider = model.provider;
+	if (provider === "openrouter") {`;
     // 19.3.0 added an early devin-agent lane before the provider switch.
     const current1930 = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
 	if (model.api === "devin-agent") return model.priorityLane ? "devin" : undefined;
@@ -191,6 +209,15 @@ export function createInstalledAiPlannotatorPatches(ctx) {
 	if (model.provider === "omniroute") return model.id === "cx/gpt-6-luna" ? "openai" : undefined;
 	const provider = model.provider;
 	if (provider === "openrouter") {`;
+    if (content.includes(patched19812)) return content;
+    if (content.includes(current19812)) {
+      return replaceAny(
+        content,
+        [current19812],
+        patched19812,
+        "pi-ai Luna-only service tier family",
+      ).content;
+    }
     if (content.includes(patched1930)) return content;
     if (content.includes(current1930)) {
       return replaceAny(
