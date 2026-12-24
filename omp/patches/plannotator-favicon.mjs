@@ -16,7 +16,7 @@ export const FAVICON_SOURCE_HASHES = {
   "packages/server/goal-setup.ts":
     "7f7434518750a7674df49528bb384c930850802212844cda4121ded1a2afe306",
   "packages/server/inbox.ts":
-    "3a7e071a27fb50016872fa77e1138cea8e48b75d5a8a3c48a0ebc8ccc9f040e3",
+    "c784f99f08e284b576866ed5c32dd0f749cd924df7a1d0e899977f736f6a8d54",
   "packages/server/inbox-app-icons.ts":
     "29014894223907d28160356ff5060dc453b7729c86cb22e744ce8ea489d3e920",
   "packages/ui/config/settings.ts":

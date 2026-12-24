@@ -28,10 +28,10 @@ import {
   patchPlannotatorFavicon,
 } from "./patches/plannotator-favicon.mjs";
 
-export const VERSION = "0.29.52";
-export const SOURCE_COMMIT = "869433cf17de57d738f75e5a30b4427f5616bbf8";
+export const VERSION = "0.29.53";
+export const SOURCE_COMMIT = "3acf8c0864f7ea637a042190c384e20fbf8fb120";
 export const ARCHIVE_SHA256 =
-  "0865f4f582b8a807fc071cb74f15edf5a5db21a15fa9e3b77d5b9e4a67d91652";
+  "0faca38cf81f03d0f37320576f7174c1d2ed6617a2e07abb100e7412b734fceb";
 export const SOURCE_HASHES = {
   "apps/hook/server/index.ts":
     "801102263a43c3ff1412919c29151ebece2dc76a0f2d5bb847b082a2c9a30999",
