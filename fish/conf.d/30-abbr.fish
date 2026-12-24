@@ -229,7 +229,6 @@ abbr -a dbh default-browser-helium
 abbr -a dbq default-browser-qutebrowser
 abbr -a dmt 'dark-mode toggle'
 abbr -a engram-up 'brew install --cask gentleman-programming/tap/engram'
-abbr -a entire-up 'brew install --cask entireio/tap/entire'
 abbr -a hn clx
 abbr -a srv 'npx -y http-server .'
 abbr -a serve 'npx -y serve .'
