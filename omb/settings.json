@@ -1,0 +1,39 @@
+{
+  "model": "omniroute/cx/gpt-6.1-terra",
+  "effort": "Medium",
+  "update": "Notify",
+  "compact_at_percent": 80,
+  "providers": [
+    {
+      "name": "omniroute",
+      "base_url": "https://router.hwqtpa.easypanel.host/v1",
+      "api": "Completions",
+      "models": [
+        {
+          "id": "cx/gpt-6.1-terra",
+          "name": "6.1 Terra",
+          "context_window": 872000,
+          "max_tokens": 128000,
+          "efforts": ["Low", "Medium", "High", "Xhigh"],
+          "images": true
+        },
+        {
+          "id": "cx/gpt-6.3-astra",
+          "name": "6.3 Astra",
+          "context_window": 872000,
+          "max_tokens": 128000,
+          "efforts": ["Low", "Medium", "High", "Xhigh"],
+          "images": true
+        },
+        {
+          "id": "opencode-go/deepseek-v4.1-flash",
+          "name": "V4.1 Flash",
+          "context_window": 1000000,
+          "max_tokens": 384000,
+          "efforts": ["Off", "Low", "Medium", "High", "Xhigh", "Max"],
+          "images": true
+        }
+      ]
+    }
+  ]
+}
