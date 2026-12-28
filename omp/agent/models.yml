@@ -242,6 +242,15 @@ providers:
         maxTokens: 384000
         headers:
           x-opencode-session: omp-omniroute
+      - id: deepseek-v4.1-flash-pool
+        name: V4.1 FP
+        reasoning: true
+        input: [text, image]
+        supportsTools: true
+        contextWindow: 1000000
+        maxTokens: 262144
+        headers:
+          x-opencode-session: omp-omniroute
       - id: opencode-go/deepseek-v4-flash-vision-exp
         name: V4 Flash Vision
         reasoning: true
@@ -253,6 +262,33 @@ providers:
           x-opencode-session: omp-omniroute
       - id: opencode-go/glm-5.3-flash
         name: GLM-5.3 Flash
+        reasoning: true
+        input: [text, image]
+        supportsTools: true
+        contextWindow: 1000000
+        maxTokens: 131072
+        headers:
+          x-opencode-session: omp-omniroute
+      - id: glm-5.4-pool
+        name: GLM-5.4 P
+        reasoning: true
+        input: [text]
+        supportsTools: true
+        contextWindow: 200000
+        maxTokens: 128000
+        headers:
+          x-opencode-session: omp-omniroute
+      - id: glm-5.3-pool
+        name: GLM-5.3 P
+        reasoning: true
+        input: [text]
+        supportsTools: true
+        contextWindow: 1000000
+        maxTokens: 131072
+        headers:
+          x-opencode-session: omp-omniroute
+      - id: glm-5.3-flash-pool
+        name: GLM-5.3 FP
         reasoning: true
         input: [text, image]
         supportsTools: true

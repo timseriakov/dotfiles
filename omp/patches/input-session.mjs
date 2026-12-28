@@ -118,8 +118,8 @@ export function createInputSessionPatches(ctx) {
 \t\t}
 \t\tconst ids = [
 \t\t\t"omniroute/opencode-go/deepseek-v4-flash",
-\t\t\t"omniroute/opencode-go/deepseek-v4.1-flash",
-\t\t\t"omniroute/opencode-go/glm-5.3-flash",
+\t\t\t"omniroute/deepseek-v4.1-flash-pool",
+\t\t\t"omniroute/glm-5.3-flash-pool",
 \t\t];
 \t\tconst available = this.ctx.session.modelRegistry.getAvailable();
 \t\tconst models = ids.map(id => available.find(model => \`\${model.provider}/\${model.id}\` === id)).filter(Boolean);
@@ -141,6 +141,26 @@ export function createInputSessionPatches(ctx) {
 \t}
 
 `;
+    const smolRows = [
+      [
+        `\t\t\t"omniroute/opencode-go/deepseek-v4.1-flash",\n`,
+        `\t\t\t"omniroute/deepseek-v4.1-flash-pool",\n`,
+      ],
+      [
+        `\t\t\t"omniroute/opencode-go/glm-5.3-flash",\n`,
+        `\t\t\t"omniroute/glm-5.3-flash-pool",\n`,
+      ],
+    ];
+    for (const [oldRow, newRow] of smolRows) {
+      if (!out.includes(smolHandler) && out.includes(oldRow)) {
+        out = replaceOnce(
+          out,
+          oldRow,
+          newRow,
+          "input-controller smol model cycle migration",
+        ).content;
+      }
+    }
     if (!out.includes(smolHandler)) {
       out = insertBefore(
         out,

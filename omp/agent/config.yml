@@ -83,16 +83,16 @@ statusLine:
   showHookStatus: false
 modelRoles:
   judge: omni-judge/go-decisions/jev-1.14
-  smol: omniroute/opencode-go/deepseek-v4.1-flash:max
+  smol: omniroute/deepseek-v4.1-flash-pool:max
   plan: omniroute/cx/gpt-6.3-astra:medium
-  task: omniroute/opencode-go/deepseek-v4.1-flash:max
+  task: omniroute/deepseek-v4.1-flash-pool:max
   vision: omniroute/cx/gpt-6-luna:max
-  tiny: omniroute/opencode-go/deepseek-v4.1-flash:off
+  tiny: omniroute/deepseek-v4.1-flash-pool:off
   advisor: omniroute/cx/gpt-6.3-astra:low
-  commit: omniroute/opencode-go/glm-5.3-flash:max
+  commit: omniroute/glm-5.3-flash-pool:max
   default: omniroute/cx/gpt-6.1-terra:medium
   web: web/parallel
-  memory: omniroute/opencode-go/deepseek-v4.1-flash
+  memory: omniroute/deepseek-v4.1-flash-pool
   slow: omniroute/cx/gpt-6.2-sol:low
 task:
   agentAdvisor:
@@ -240,31 +240,31 @@ modelPresets:
   astra-med-smol:
     modelRoles:
       judge: omni-judge/go-decisions/jev-1.14
-      smol: omniroute/opencode-go/deepseek-v4.1-flash:max
+      smol: omniroute/deepseek-v4.1-flash-pool:max
       plan: omniroute/cx/gpt-6.3-astra:medium
-      task: omniroute/opencode-go/deepseek-v4.1-flash:max
+      task: omniroute/deepseek-v4.1-flash-pool:max
       vision: omniroute/cx/gpt-6-luna:max
-      tiny: omniroute/opencode-go/deepseek-v4.1-flash:off
+      tiny: omniroute/deepseek-v4.1-flash-pool:off
       advisor: omniroute/cx/gpt-6.3-astra:low
-      commit: omniroute/opencode-go/glm-5.3-flash:max
+      commit: omniroute/glm-5.3-flash-pool:max
       default: omniroute/cx/gpt-6.1-terra:medium
       web: web/parallel
-      memory: omniroute/opencode-go/deepseek-v4.1-flash
+      memory: omniroute/deepseek-v4.1-flash-pool
       slow: omniroute/cx/gpt-6.3-astra:medium
     defaultThinkingLevel: auto
   sol-med-smol:
     modelRoles:
       judge: omni-judge/go-decisions/jev-1.14
-      smol: omniroute/opencode-go/deepseek-v4.1-flash:max
+      smol: omniroute/deepseek-v4.1-flash-pool:max
       plan: omniroute/cx/gpt-6.3-astra:medium
-      task: omniroute/opencode-go/deepseek-v4.1-flash:max
+      task: omniroute/deepseek-v4.1-flash-pool:max
       vision: omniroute/cx/gpt-6-luna:max
-      tiny: omniroute/opencode-go/deepseek-v4.1-flash:off
+      tiny: omniroute/deepseek-v4.1-flash-pool:off
       advisor: omniroute/cx/gpt-6.3-astra:low
-      commit: omniroute/opencode-go/glm-5.3-flash:max
+      commit: omniroute/glm-5.3-flash-pool:max
       default: omniroute/cx/gpt-6.1-terra:medium
       web: web/parallel
-      memory: omniroute/opencode-go/deepseek-v4.1-flash
+      memory: omniroute/deepseek-v4.1-flash-pool
       slow: omniroute/cx/gpt-6.2-sol:low
     defaultThinkingLevel: auto
 modelPreset: sol-med-smol

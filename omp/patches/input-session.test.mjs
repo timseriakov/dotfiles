@@ -157,23 +157,42 @@ test("smol cycling restores the three-model order and keeps the smol role", () =
     [...idsBlock.matchAll(/"([^"]+)"/g)].map((match) => match[1]),
     [
       "omniroute/opencode-go/deepseek-v4-flash",
-      "omniroute/opencode-go/deepseek-v4.1-flash",
-      "omniroute/opencode-go/glm-5.3-flash",
+      "omniroute/deepseek-v4.1-flash-pool",
+      "omniroute/glm-5.3-flash-pool",
     ],
   );
   assert.match(patched, /this\.ctx\.session\.setModel\(next, "smol"\)/);
   assert.doesNotMatch(patched, /deepseek-v4-flash-vision-exp/);
 });
 
-test("smol config uses DeepSeek v4.1 Flash max", () => {
+test("smol cycling migrates an older patched model list", () => {
+  const patched = patchInputController(inputControllerSource);
+  const legacy = patched
+    .replace(
+      '"omniroute/deepseek-v4.1-flash-pool",',
+      '"omniroute/opencode-go/deepseek-v4.1-flash",',
+    )
+    .replace(
+      '"omniroute/glm-5.3-flash-pool",',
+      '"omniroute/opencode-go/glm-5.3-flash",',
+    );
+  assert.notEqual(legacy, patched);
+  assert.equal(patchInputController(legacy), patched);
+
+  const previous = patched.replace(
+    '"omniroute/glm-5.3-flash-pool",',
+    '"omniroute/opencode-go/glm-5.3-flash",',
+  );
+  assert.notEqual(previous, patched);
+  assert.equal(patchInputController(previous), patched);
+});
+
+test("smol config uses DeepSeek v4.1 Flash pool max", () => {
   const config = readFileSync(
     new URL("../agent/config.yml", import.meta.url),
     "utf8",
   );
-  assert.match(
-    config,
-    /^  smol: omniroute\/opencode-go\/deepseek-v4\.1-flash:max$/m,
-  );
+  assert.match(config, /^  smol: omniroute\/deepseek-v4\.1-flash-pool:max$/m);
 });
 
 test("input controller patch remains idempotent", () => {
