@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { patchTmuxClipboard } from "./tmux-clipboard.mjs";
 
 export function runPatchRoutes(ctx) {
   const {
@@ -19,6 +20,10 @@ export function runPatchRoutes(ctx) {
   setupRuntimeStateLinks();
 
   const sourceRoutes = [
+    [
+      "utils/clipboard.ts",
+      (content) => patchTmuxClipboard(content, { replaceAny }),
+    ],
     [
       // 19.3.0 moved invokeBrowser out of tools/browser.ts into actions.ts.
       ["tools/browser/actions.ts", "tools/browser.ts"],
