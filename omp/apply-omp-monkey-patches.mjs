@@ -355,6 +355,53 @@ function ensureRuntimeLink(linkPath, targetPath) {
   fs.symlinkSync(targetPath, linkPath);
 }
 
+function setupMnemopiFastembedPeer() {
+  const peerLink = path.join(packageRoot, "node_modules", "fastembed");
+  try {
+    if (
+      JSON.parse(read(path.join(peerLink, "package.json"))).version === "3.0.0"
+    ) {
+      return;
+    }
+  } catch {
+    // Link missing or broken; re-create it below when the runtime cache exists.
+  }
+
+  const peerVersion = JSON.parse(
+    read(path.join(packageRoot, "../pi-mnemopi/package.json")),
+  ).peerDependencies?.fastembed;
+  const runtimeRoot = path.join(home, ".omp/cache/fastembed-runtime");
+  if (!peerVersion || !fs.existsSync(runtimeRoot)) return;
+
+  const source = fs
+    .readdirSync(runtimeRoot)
+    .filter((name) => name.startsWith(`fastembed-${peerVersion}_`))
+    .map((name) => path.join(runtimeRoot, name, "node_modules", "fastembed"))
+    .find((candidate) => {
+      try {
+        return (
+          JSON.parse(read(path.join(candidate, "package.json"))).version ===
+          peerVersion
+        );
+      } catch {
+        return false;
+      }
+    });
+  if (!source) return;
+
+  const stat = fs.lstatSync(peerLink, { throwIfNoEntry: false });
+  if (stat && !stat.isSymbolicLink()) {
+    console.warn(
+      `warn    Mnemopi fastembed peer is a real directory: ${peerLink}`,
+    );
+    return;
+  }
+  if (stat) fs.rmSync(peerLink, { force: true });
+  fs.mkdirSync(path.dirname(peerLink), { recursive: true });
+  fs.symlinkSync(source, peerLink, "dir");
+  console.log(`ok      Mnemopi fastembed ${peerVersion} peer link`);
+}
+
 function setupRuntimeStateLinks() {
   const agentDir = path.join(home, "dev/dotfiles/omp/agent");
   const dataRoot = path.join(home, ".local/share/omp");
@@ -425,6 +472,7 @@ function disablePlannotatorAutoUpdate() {
 }
 
 disablePlannotatorAutoUpdate();
+setupMnemopiFastembedPeer();
 try {
   runPatchRoutes({
     home,
