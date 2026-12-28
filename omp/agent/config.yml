@@ -84,19 +84,19 @@ statusLine:
 modelRoles:
   judge: omni-judge/go-decisions/jev-1.14
   smol: omniroute/deepseek-v4.1-flash-pool:max
-  plan: omniroute/cx/gpt-6.3-astra:medium
+  plan: omniroute/deepseek-v4.1-flash-pool:max
   task: omniroute/deepseek-v4.1-flash-pool:max
-  vision: omniroute/cx/gpt-6-luna:max
+  vision: omniroute/deepseek-v4.1-flash-pool:max
   tiny: omniroute/deepseek-v4.1-flash-pool:off
-  advisor: omniroute/cx/gpt-6.3-astra:low
-  commit: omniroute/glm-5.3-flash-pool:max
+  advisor: omniroute/deepseek-v4.1-flash-pool:low
+  commit: omniroute/deepseek-v4.1-flash-pool:max
   default: omniroute/cx/gpt-6.1-terra:medium
   web: web/parallel
   memory: omniroute/deepseek-v4.1-flash-pool
-  slow: omniroute/cx/gpt-6.2-sol:low
+  slow: omniroute/deepseek-v4.1-flash-pool:max
 task:
   agentAdvisor:
-    security-reviewer: omniroute/cx/gpt-6.3-astra:low
+    security-reviewer: omniroute/deepseek-v4.1-flash-pool:low
 tier:
   openai: none
   subagent: inherit
@@ -216,7 +216,6 @@ retry:
       - web/tavily
       - web/firecrawl
       - web/brave
-      - web/kimi
       - web/synthetic
       - web/searxng
       - web/startpage
@@ -228,8 +227,7 @@ retry:
       - openai-codex/gpt-5.6-sol
       - xai-oauth/grok-4.5
       - web/ollama
-    default:
-      - omniroute/cx/gpt-6-luna
+    default: []
 spelling:
   autocomplete: smollm
 update:
@@ -241,31 +239,31 @@ modelPresets:
     modelRoles:
       judge: omni-judge/go-decisions/jev-1.14
       smol: omniroute/deepseek-v4.1-flash-pool:max
-      plan: omniroute/cx/gpt-6.3-astra:medium
+      plan: omniroute/deepseek-v4.1-flash-pool:max
       task: omniroute/deepseek-v4.1-flash-pool:max
-      vision: omniroute/cx/gpt-6-luna:max
+      vision: omniroute/deepseek-v4.1-flash-pool:max
       tiny: omniroute/deepseek-v4.1-flash-pool:off
-      advisor: omniroute/cx/gpt-6.3-astra:low
-      commit: omniroute/glm-5.3-flash-pool:max
+      advisor: omniroute/deepseek-v4.1-flash-pool:low
+      commit: omniroute/deepseek-v4.1-flash-pool:max
       default: omniroute/cx/gpt-6.1-terra:medium
       web: web/parallel
       memory: omniroute/deepseek-v4.1-flash-pool
-      slow: omniroute/cx/gpt-6.3-astra:medium
+      slow: omniroute/deepseek-v4.1-flash-pool:max
     defaultThinkingLevel: auto
   sol-med-smol:
     modelRoles:
       judge: omni-judge/go-decisions/jev-1.14
       smol: omniroute/deepseek-v4.1-flash-pool:max
-      plan: omniroute/cx/gpt-6.3-astra:medium
+      plan: omniroute/deepseek-v4.1-flash-pool:max
       task: omniroute/deepseek-v4.1-flash-pool:max
-      vision: omniroute/cx/gpt-6-luna:max
+      vision: omniroute/deepseek-v4.1-flash-pool:max
       tiny: omniroute/deepseek-v4.1-flash-pool:off
-      advisor: omniroute/cx/gpt-6.3-astra:low
-      commit: omniroute/glm-5.3-flash-pool:max
+      advisor: omniroute/deepseek-v4.1-flash-pool:low
+      commit: omniroute/deepseek-v4.1-flash-pool:max
       default: omniroute/cx/gpt-6.1-terra:medium
       web: web/parallel
       memory: omniroute/deepseek-v4.1-flash-pool
-      slow: omniroute/cx/gpt-6.2-sol:low
+      slow: omniroute/deepseek-v4.1-flash-pool:max
     defaultThinkingLevel: auto
 modelPreset: astra-med-smol
 completion:
