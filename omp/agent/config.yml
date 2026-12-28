@@ -38,9 +38,9 @@ compaction:
   idleThresholdTokens: 100000
   idleTimeoutSeconds: 60
   methodOrder:
+    - shake
     - remote
     - soft
-    - shake
     - smolscan
   idleMethodOrder:
     - remote

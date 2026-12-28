@@ -1,7 +1,8 @@
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 
 export default function starshipMinimalEditor(pi: ExtensionAPI): void {
-  const compact = (mode?: "smolscan") => async (ctx: ExtensionContext) => {
+  type CompactMode = "smolscan" | "shake";
+  const compact = (mode?: CompactMode) => async (ctx: ExtensionContext) => {
     if (!ctx.isIdle()) {
       if (ctx.hasUI) {
         ctx.ui.notify(
@@ -41,6 +42,11 @@ export default function starshipMinimalEditor(pi: ExtensionAPI): void {
   pi.registerShortcut("ctrl+alt+k", {
     description: "Compact context with smolscan",
     handler: compact("smolscan"),
+  });
+
+  pi.registerShortcut("alt+k", {
+    description: "Compact context with shake",
+    handler: compact("shake"),
   });
 
   pi.registerShortcut("ctrl+b", {
