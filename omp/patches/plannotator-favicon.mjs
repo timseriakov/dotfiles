@@ -1,22 +1,22 @@
 export const FAVICON_SOURCE_HASHES = {
   "packages/core/package.json":
-    "c476f105547ee4a82b0df8411bb457ee2106f7e10899e015352f019fc48bfaa6",
+    "cc981a7aef2fc5d2c546349874b13ffca8f8c650cdbcc152a3759fc89ac01cab",
   "packages/core/favicon.ts":
     "e758a4487e375b10311d372a8df9d433e26ed6138bf5186d7e2129b81909520c",
   "packages/shared/config.ts":
-    "71c65e1b885074b2fc3389dfe03ae635c7a36ea4f578c1770aa10467619b402d",
+    "e8b52428145a9d543b7787b0a9514cdb18e5a79b23cac6e49f2ed6a3514bf9e9",
   "packages/server/shared-handlers.ts":
-    "1082ec24b8aea29ebf4e53d361455c4c77dbf6613ef1d464dd16d59ce0bc31ad",
+    "9f4ca64ebe23e07c59c4e1b9558f0d7f802147b8320d8962874b4879fbeee762",
   "packages/server/index.ts":
-    "715744f0a896d3384a7caf90e57eccf3836324010506dc78bdc0346c429bf4e6",
+    "5c0001bad8e7ede33f7ab3b393b17184e58b00a84088956027d8854955f5b308",
   "packages/server/review.ts":
-    "d94f109cf3e23430b3cfbb508f4bbfbe9f84eb8a25aa4a8057715bad9d6ea05e",
+    "c8b39ff28dd9a0e46a0c1643337aef86256bc6bd9df315cbcbc8a92f0aa079bd",
   "packages/server/annotate.ts":
-    "d8a5cb01cb2a5c89c22f41cab70fabdeac11ac27f26240628c91cfceedb93940",
+    "073e72c6ea29c75862542f2e51650c9e8cde487fba4fa196151332f1cbdc2c70",
   "packages/server/goal-setup.ts":
     "7f7434518750a7674df49528bb384c930850802212844cda4121ded1a2afe306",
   "packages/server/inbox.ts":
-    "c784f99f08e284b576866ed5c32dd0f749cd924df7a1d0e899977f736f6a8d54",
+    "5de9b86755f1dfc51f070ab6af6a342b986a8be9cc44cca8932afcfbaed29f2e",
   "packages/server/inbox-app-icons.ts":
     "29014894223907d28160356ff5060dc453b7729c86cb22e744ce8ea489d3e920",
   "packages/ui/config/settings.ts":
@@ -26,9 +26,9 @@ export const FAVICON_SOURCE_HASHES = {
   "packages/ui/components/ThemeTab.tsx":
     "2d4695e3cc05a0ae042b7263a147ead98cde3224d501128ca0babfa388fb355f",
   "packages/inbox/api.ts":
-    "d86fd6accf213f6ba7714072b0888a89d9112909366dcb89a5724bb56e28f6d5",
+    "3e37fc7b039f8d0256c33f59305ebcfcc1196733048d5509c063e47642939181",
   "packages/inbox/App.tsx":
-    "28cb75de5522aabc4dd428d8111cd3391774b8326d57a9a5a4125766c99d3ff0",
+    "c46e78402e73598bed8fa184a52c32bcdf7751ce014511c9c7359a472d022859",
   "packages/inbox/tabCount.ts":
     "7ca3f594871cb662b6836bdcaf77bd6d8edfdf3a7dc13cc1239cab13cfb0e45c",
   "packages/inbox/components/AppearanceSettings.tsx":

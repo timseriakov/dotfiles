@@ -61,8 +61,8 @@ export function patchSetupGoalTailnetSources({ cli, goalSetup }) {
       "setup-goal removes only a route it still owns",
     ],
     [
-      "async function handleTailscaleReady(port: number, guide?: string): Promise<void> {",
-      "async function handleTailscaleReady(port: number, guide?: string): Promise<string> {",
+      "async function handleTailscaleReady(port: number, guide?: string, hasSessionBridge = false): Promise<void> {",
+      "async function handleTailscaleReady(port: number, guide?: string, hasSessionBridge = false): Promise<string> {",
       "return native tailnet URL",
     ],
     [
@@ -71,8 +71,8 @@ export function patchSetupGoalTailnetSources({ cli, goalSetup }) {
       "native tailnet URL after announcement",
     ],
     [
-      '<bundle.json | -> [--json]"',
-      '<bundle.json | -> [--json] [--tailscale]"',
+      ' <bundle.json | -> [--json]\\n" +',
+      ' <bundle.json | -> [--json] [--tailscale]\\n" +',
       "setup-goal usage",
     ],
     [

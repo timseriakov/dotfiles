@@ -28,23 +28,23 @@ import {
   patchPlannotatorFavicon,
 } from "./patches/plannotator-favicon.mjs";
 
-export const VERSION = "0.29.53";
-export const SOURCE_COMMIT = "3acf8c0864f7ea637a042190c384e20fbf8fb120";
+export const VERSION = "0.29.57";
+export const SOURCE_COMMIT = "44dfd8369169057252aca7308bfb1b1c72ebb786";
 export const ARCHIVE_SHA256 =
-  "0faca38cf81f03d0f37320576f7174c1d2ed6617a2e07abb100e7412b734fceb";
+  "e89d9bd4f7ad5e407cc627d4291b6c8f9aa627eb1c2f7fd0c733e86db5696604";
 export const SOURCE_HASHES = {
   "apps/hook/server/index.ts":
-    "801102263a43c3ff1412919c29151ebece2dc76a0f2d5bb847b082a2c9a30999",
+    "cf903f250a40f8e105589ca3e3ff177856032b86a64aa8dd501cf0a984ed581d",
   "packages/server/goal-setup.ts":
     "7f7434518750a7674df49528bb384c930850802212844cda4121ded1a2afe306",
   "packages/server/inbox-updates.ts":
     "4fcb9d561628676f9c8c108b6fb74e54597b5275ee7cbb8dae95ec70d4bc8466",
   "packages/inbox/components/Sidebar.tsx":
-    "0f8f25a24fa529210b0d482bda466de6b62f2359b35c79c4d6a014e066507d3e",
+    "cfe7e8d4efb7e1743d1159c3f56653a388d297568a733682edd852cfe5e27b6c",
   "packages/inbox/ask/sideButton.tsx":
-    "012a4f86d9a79e471eec83ae32e78ce6c6d3c3a4a4933d3cd071885d7055d035",
+    "8164ee3fc4f9f006942498fc2834d45b240aebaa68ab53aede6add4ec105126d",
   "packages/inbox/ask/useInboxAsk.tsx":
-    "ab4c84cba68307e2abcd4bb350bdd01c480abf4816bd05801411d2067af71f3b",
+    "950853cc9ffac5ff6395dc4b96143da1efc433d178c87dd22a1d09351ea0a2d8",
 };
 export const CACHE = path.join(
   os.homedir(),

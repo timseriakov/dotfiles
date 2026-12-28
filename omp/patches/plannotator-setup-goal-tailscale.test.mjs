@@ -44,7 +44,7 @@ test("patch is pinned to verified upstream bytes and reuses native lifecycle", (
   );
   assert.match(
     result.cli,
-    /async function handleTailscaleReady\(port: number, guide\?: string\): Promise<string> \{/,
+    /async function handleTailscaleReady\(port: number, guide\?: string, hasSessionBridge = false\): Promise<string> \{/,
   );
   assert.match(
     result.cli,
