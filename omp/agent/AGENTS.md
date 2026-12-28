@@ -1,3 +1,7 @@
+## Сообщения от имени пользователя
+
+Даже в черновиках начинай сразу с сути, без приветствий и обращений по имени («Юр», «Юра»). Пиши от первого лица единственного числа: «я проверил», «сделаю», а не «мы проверили», «сделаем». Перед показом черновика и перед отправкой проверь начало сообщения и лицо глаголов.
+
 ## Web search providers
 
 Never pass `auto` or status labels such as `parallel-env/parallel`; they are not accepted provider arguments. Start with `provider: "parallel"`. If the call errors, times out, is rate-limited, or returns no useful results, retry the same query with `serper`, then `tavily`, then `exa`, stopping at the first useful result. For important claims requiring corroboration, search with at least two of these providers independently.
@@ -57,6 +61,10 @@ Always include the actual clickable Tailscale HTTPS link in the chat when handin
 ## Browser-based human-in-the-loop — all tools
 
 The same clickable Tailscale HTTPS handoff rule applies to EVERY locally hosted browser-based request for human input, approval, review, forms, decisions, or interaction, regardless of tool or framework, not only Plannotator. Before asking the user to open a local browser surface, obtain and verify its actual published tailnet URL, preserve its path/query/fragment, and include it as a clickable Markdown link in chat. Never hand over localhost, 127.0.0.1, 0.0.0.0, a LAN IP, or an unpublished local port as the user-facing URL. If no working tailnet route exists, report the blocker instead of claiming the handoff is ready; do not invent a route or weaken authentication/access controls to make it reachable. Public external services retain their real HTTPS URL; internal API calls and health checks may still use loopback. This policy applies equally to local and remote use.
+
+## Terminal commands
+
+- Never use `pty: true` or open an interactive Console for ordinary commands, checks, or long QA runs without an explicit user request. Run commands non-interactively; run long commands as ordinary background jobs. Do not use PTY merely to keep a command in the foreground or wait for completion.
 
 ## Cleanup
 
