@@ -41,6 +41,18 @@ export function createInstalledAiPlannotatorPatches(ctx) {
         : []),
     ]);
     if (
+      out.includes('const typesRoot = compat.toolSchemaFlavor === "typed-root"')
+    ) {
+      out = replaceAny(
+        out,
+        [
+          `\t\tconst baseParameters = rejectRootObjectUnion\n\t\t\t? flattenExclusiveRequiredRootUnion(toolWireSchema(tool))\n\t\t\t: toolWireSchema(tool);`,
+          `\t\tconst baseParameters = rejectRootObjectUnion\n\t\t\t? flattenExclusiveRequiredRootUnion(sanitizeSchemaForOpenAIResponses(toolWireSchema(tool)))\n\t\t\t: sanitizeSchemaForOpenAIResponses(toolWireSchema(tool));`,
+        ],
+        `\t\tconst baseParameters = rejectRootObjectUnion\n\t\t\t? flattenExclusiveRequiredRootUnion(sanitizeSchemaForOpenAIResponses(toolWireSchema(tool)))\n\t\t\t: sanitizeSchemaForOpenAIResponses(toolWireSchema(tool));`,
+        "pi-ai openai-completions global schema sanitizer",
+      ).content;
+    } else if (
       out.includes(
         "const rejectRootObjectUnion = compat.rejectRootObjectUnion;",
       )

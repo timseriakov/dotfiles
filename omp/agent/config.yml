@@ -93,7 +93,7 @@ modelRoles:
   default: omniroute/cx/gpt-6.1-terra:medium
   web: web/parallel
   memory: omniroute/deepseek-v4.1-flash-pool
-  slow: omniroute/deepseek-v4.1-flash-pool:max
+  slow: omniroute/cx/gpt-6.3-astra:low
 task:
   agentAdvisor:
     security-reviewer: omniroute/deepseek-v4.1-flash-pool:low
@@ -248,7 +248,7 @@ modelPresets:
       default: omniroute/cx/gpt-6.1-terra:medium
       web: web/parallel
       memory: omniroute/deepseek-v4.1-flash-pool
-      slow: omniroute/deepseek-v4.1-flash-pool:max
+      slow: omniroute/cx/gpt-6.3-astra:low
     defaultThinkingLevel: auto
   sol-med-smol:
     modelRoles:
@@ -263,7 +263,7 @@ modelPresets:
       default: omniroute/cx/gpt-6.1-terra:medium
       web: web/parallel
       memory: omniroute/deepseek-v4.1-flash-pool
-      slow: omniroute/deepseek-v4.1-flash-pool:max
+      slow: omniroute/cx/gpt-6.2-sol:low
     defaultThinkingLevel: auto
 modelPreset: astra-med-smol
 completion:

@@ -2,6 +2,10 @@
 
 Даже в черновиках начинай сразу с сути, без приветствий и обращений по имени («Юр», «Юра»). Пиши от первого лица единственного числа: «я проверил», «сделаю», а не «мы проверили», «сделаем». Перед показом черновика и перед отправкой проверь начало сообщения и лицо глаголов.
 
+## Telegram — точный чат перед отправкой
+
+Перед отправкой сообщения проверяй, в какой именно чат оно нужно: у человека могут быть разные аккаунты и чаты, а обсуждение конкретной задачи идёт в одном из них. Не выбирай чат по умолчанию из address book; сверь контекст переписки или уточни чат, если из контекста это не следует однозначно.
+
 ## Web search providers
 
 Never pass `auto` or status labels such as `parallel-env/parallel`; they are not accepted provider arguments. Start with `provider: "parallel"`. If the call errors, times out, is rate-limited, or returns no useful results, retry the same query with `serper`, then `tavily`, then `exa`, stopping at the first useful result. For important claims requiring corroboration, search with at least two of these providers independently.
