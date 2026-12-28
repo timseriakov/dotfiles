@@ -11,6 +11,11 @@
       ],
       "enabled": true,
       "type": "local"
+    },
+    "poo": {
+      "command": ["/Applications/Poo.app/Contents/Resources/bin/poo", "mcp"],
+      "enabled": true,
+      "type": "local"
     }
   }
 }
