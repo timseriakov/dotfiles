@@ -13,6 +13,13 @@ pages:
           - type: calendar
             first-day-of-week: monday
 
+          - type: weather
+            location: Minsk, Belarus
+            units: metric # alternatively "imperial"
+            hour-format: 24h # alternatively "24h"
+            # Optionally hide the location from being displayed in the widget
+            hide-location: true
+
           - type: rss
             limit: 10
             collapse-after: 3
@@ -57,13 +64,6 @@ pages:
 
       - size: small
         widgets:
-          - type: weather
-            location: Minsk, Belarus
-            units: metric # alternatively "imperial"
-            hour-format: 24h # alternatively "24h"
-            # Optionally hide the location from being displayed in the widget
-            hide-location: true
-
           - type: custom-api
             title: Tailscale Devices
             title-url: https://login.tailscale.com/admin/machines
@@ -149,13 +149,13 @@ pages:
                   gap: 4px;
                 }
               </style>
-              <ul class="list list-gap-10 collapsible-container" data-collapse-after="4">
+              <ul class="list list-gap-10">
                 {{ range .JSON.Array "devices" }}
                 <li>
                   <div class="flex items-center gap-10">
                     <div class="device-name-container grow">
                       <span class="size-h4 block text-truncate color-primary">
-                        {{ findMatch "^([^.]+)" (.String "name") }}
+                        {{ if (.String "name") }}{{ findMatch "^([^.]+)" (.String "name") }}{{ else }}{{ .String "hostname" }}{{ end }}
                       </span>
                       <div class="indicators-container">
                         {{ if (.Bool "updateAvailable") }}
@@ -186,20 +186,20 @@ pages:
                 {{ end }}
               </ul>
 
-          - type: releases
-            cache: 1d
-            show-source-icon: true
-            token: ${GITHUB_TOKEN}
-            # Without authentication the Github API allows for up to 60 requests per hour. You can create a
-            # read-only token from your Github account settings and use it here to increase the limit.
-            # token: ...
-            repositories:
-              - payloadcms/payload
-              - sst/opencode
-              - glanceapp/glance
-              - neovide/neovide
-              - neovim/neovim
-              - yarlson/lnk
+          # - type: releases
+          #   cache: 1d
+          #   show-source-icon: true
+          #   token: ${GITHUB_TOKEN}
+          #   # Without authentication the Github API allows for up to 60 requests per hour. You can create a
+          #   # read-only token from your Github account settings and use it here to increase the limit.
+          #   # token: ...
+          #   repositories:
+          #     - payloadcms/payload
+          #     - sst/opencode
+          #     - glanceapp/glance
+          #     - neovide/neovide
+          #     - neovim/neovim
+          #     - yarlson/lnk
 
           - type: markets
             markets:
