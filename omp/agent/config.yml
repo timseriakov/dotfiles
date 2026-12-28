@@ -82,7 +82,7 @@ statusLine:
   sessionAccent: false
   showHookStatus: false
 modelRoles:
-  judge: omni-judge/go-decisions/jev-1.14
+  judge: omniroute/deepseek-v4.1-flash-pool:max
   smol: omniroute/deepseek-v4.1-flash-pool:max
   plan: omniroute/deepseek-v4.1-flash-pool:max
   task: omniroute/deepseek-v4.1-flash-pool:max
@@ -237,7 +237,7 @@ memory:
 modelPresets:
   astra-med-smol:
     modelRoles:
-      judge: omni-judge/go-decisions/jev-1.14
+      judge: omniroute/deepseek-v4.1-flash-pool:max
       smol: omniroute/deepseek-v4.1-flash-pool:max
       plan: omniroute/deepseek-v4.1-flash-pool:max
       task: omniroute/deepseek-v4.1-flash-pool:max
@@ -252,7 +252,7 @@ modelPresets:
     defaultThinkingLevel: auto
   sol-med-smol:
     modelRoles:
-      judge: omni-judge/go-decisions/jev-1.14
+      judge: omniroute/deepseek-v4.1-flash-pool:max
       smol: omniroute/deepseek-v4.1-flash-pool:max
       plan: omniroute/deepseek-v4.1-flash-pool:max
       task: omniroute/deepseek-v4.1-flash-pool:max
