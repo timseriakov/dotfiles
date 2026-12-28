@@ -267,7 +267,7 @@ modelPresets:
       memory: omniroute/deepseek-v4.1-flash-pool
       slow: omniroute/cx/gpt-6.2-sol:low
     defaultThinkingLevel: auto
-modelPreset: sol-med-smol
+modelPreset: astra-med-smol
 completion:
   notify: off
 live:
