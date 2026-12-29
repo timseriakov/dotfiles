@@ -1,0 +1,11 @@
+.repo-large,
+.qute-tabs-large {
+  --font-size-h4: 1.68rem;
+  --font-size-h5: 1.44rem;
+  --font-size-h6: 1.32rem;
+}
+
+.repo-large .widget-content,
+.qute-tabs-large .widget-content {
+  font-size: 1.56rem;
+}

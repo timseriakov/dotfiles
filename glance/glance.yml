@@ -1,6 +1,7 @@
 server:
   host: 0.0.0.0
   port: 1931
+  assets-path: /Users/tim/dev/dotfiles/glance/assets
 
 pages:
   - name: Home
@@ -36,14 +37,35 @@ pages:
               - type: hacker-news
               - type: lobsters
 
-          - type: videos
-            channels:
-              - UCYeiozh-4QwuC1sjgCmB92w # DevOps Toolbox
-              - UC_NZ6qLS9oJgsMKQhqAkg-w # Josean Martinez
-              - UCo71RUe6DX4w-Vd47rFLXPg # typecraft
-              - UCxa8XPOhu4iA6Lon71TJ0rg # Ampersand
-              - UCo71RUe6DX4w-Vd47rFLXPg # typecraft
-              - UCYvMQ4fBOX2kwfJ981cZSPg # proLinux
+          - type: custom-api
+            title: Videos
+            url: http://127.0.0.1:1933/videos
+            cache: 30s
+            frameless: true
+            template: |
+              {{ $videos := .JSON.Array "videos" }}
+              {{ if gt (len $videos) 0 }}
+              <div class="carousel-container">
+                <div class="cards-horizontal carousel-items-container">
+                  {{ range $videos }}
+                  <div class="card widget-content-frame thumbnail-parent">
+                    <img class="video-thumbnail thumbnail" loading="lazy" src="{{ .String "thumbnailUrl" }}" alt="">
+                    <div class="margin-top-10 margin-bottom-widget flex flex-column grow padding-inline-widget">
+                      <a class="text-truncate-2-lines margin-bottom-auto color-primary-if-not-visited" href="{{ .String "url" }}" target="_blank" rel="noreferrer">{{ .String "title" }}</a>
+                      <ul class="list-horizontal-text flex-nowrap margin-top-7">
+                        <li class="shrink-0">{{ .String "timeAgo" }}</li>
+                        <li class="min-width-0"><a class="block text-truncate" href="{{ .String "authorUrl" }}" target="_blank" rel="noreferrer">{{ .String "author" }}</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                  {{ end }}
+                </div>
+              </div>
+              {{ else if .JSON.Bool "updating" }}
+              <div class="widget-content-frame padding-widget color-subdue">Загружаю видео…</div>
+              {{ else }}
+              <div class="widget-content-frame padding-widget color-subdue">Нет доступных видео</div>
+              {{ end }}
 
           - type: group
             widgets:
@@ -218,10 +240,16 @@ pages:
             title: qutebrowser Tabs
             cache: 10s
             url: http://127.0.0.1:1932/tabs
+            css-class: qute-tabs-large
             template: |
               <style>
                 .qute-window-grid { display: flex; flex-wrap: wrap; gap: var(--widget-gap); align-items: flex-start; }
                 .qute-window { flex: 1 1 0; min-width: 260px; }
+                .qute-tab { display: flex; flex-direction: column; min-width: 0; }
+                @media (min-width: 1100px) {
+                  .qute-tab { flex-direction: row; align-items: baseline; gap: 1.2rem; }
+                  .qute-tab > * { flex: 1 1 0; min-width: 0; }
+                }
               </style>
               {{ if gt ($.JSON.Int "count") 0 }}
               <div class="qute-window-grid">
@@ -231,7 +259,7 @@ pages:
                   <div class="size-h4 color-subdue margin-bottom-10">Window {{ .String "index" }} · {{ .String "count" }} tabs</div>
                   <ul class="list list-gap-10">
                   {{ range .Array "tabs" }}
-                    <li>
+                    <li class="qute-tab">
                       <a class="size-h4 color-primary-if-not-visited block text-truncate" href="{{ .String "url" }}" target="_blank" rel="noreferrer">{{ .String "title" }}</a>
                       <div class="size-h6 color-subdue text-truncate">{{ .String "url" }}</div>
                     </li>
@@ -260,24 +288,58 @@ pages:
   #       widgets:
   #         # Add widgets here
   #
+  - name: Urban Prime
+    slug: urban-prime
+    columns:
+      - size: full
+        widgets:
+          - type: repository
+            title: Urban Prime commits
+            repository: timseriakov/urban-prime-mono
+            token: ${GITHUB_TOKEN}
+            pull-requests-limit: -1
+            issues-limit: -1
+            commits-limit: 25
+            css-class: repo-large
+
   - name: Repos
     columns:
       - size: full
         widgets:
           - type: repository
+            title: Payload pull requests
             repository: payloadcms/payload
-            pull-requests-limit: 10
-            issues-limit: 10
-            commits-limit: 5
+            commits-limit: -1
+            issues-limit: -1
+            pull-requests-limit: 25
+            css-class: repo-large
       - size: full
         widgets:
           - type: repository
-            repository: neovide/neovide
-            pull-requests-limit: 10
-            issues-limit: 10
-            commits-limit: 5
+            title: Payload commits
+            repository: payloadcms/payload
+            pull-requests-limit: -1
+            issues-limit: -1
+            commits-limit: 25
+            css-class: repo-large
+
+  - name: Self-Hosting
+    slug: self-hosting
+    columns:
+      - size: full
+        widgets:
+          - type: rss
+            title: selfh.st
+            style: detailed-list
+            limit: 10
+            collapse-after: 5
+            cache: 12h
+            feeds:
+              - url: https://selfh.st/rss/
+                title: selfh.st
 
 theme:
+  custom-css-file: /assets/custom-v3.css
   presets:
     dark:
       background-color: 220 16 18
