@@ -1,0 +1,21 @@
+#!/bin/bash
+set -eu
+umask 077
+export PATH=/opt/homebrew/bin:/opt/local/bin:/usr/bin:/bin
+cd "$HOME/.config/frp"
+. ./config.env
+cert=acme/certificates/"$FRP_DOMAIN"
+if ! openssl x509 -in "$cert.crt" -checkend 2592000 -noout; then
+  vercel whoami >/dev/null
+  export VERCEL_TEAM_ID="$VERCEL_TEAM_ID"
+  VERCEL_API_TOKEN=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["token"])' "$HOME/Library/Application Support/com.vercel.cli/auth.json")
+  export VERCEL_API_TOKEN
+  ./lego --path "$PWD/acme" --email "$ACME_EMAIL" --accept-tos --dns vercel -d "$FRP_DOMAIN" -d "*.$FRP_DOMAIN" renew --days 30
+  unset VERCEL_API_TOKEN
+fi
+fingerprint=$(openssl x509 -in "$cert.crt" -noout -fingerprint -sha256)
+remote=$(openssl s_client -connect "$FRP_TLS_HOST":443 -servername "$FRP_DOMAIN" </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256)
+if [ "$fingerprint" != "$remote" ]; then
+  scp -q -o BatchMode=yes "$cert.crt" "$cert.key" "$FRP_SSH_HOST":/etc/easypanel/traefik/share/
+  ssh -o BatchMode=yes "$FRP_SSH_HOST" 'touch /etc/easypanel/traefik/config/share.yaml'
+fi

@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+import argparse, getpass, json, os, re, secrets, signal, socket, subprocess, sys
+from pathlib import Path
+
+parser = argparse.ArgumentParser(description='Временно открыть локальный HTTP-сервис. Остановка: Ctrl+C.')
+parser.add_argument('target', help='Локальный порт или HTTPS URL отдельной Markdown-аннотации Plannotator в Tailscale')
+parser.add_argument('name', nargs='?', default=secrets.token_hex(16))
+parser.add_argument('-p', '--private', action='store_true', help='Запросить пароль для логина share. Enter — прежний общий пароль.')
+a = parser.parse_args()
+if not re.fullmatch('[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', a.name):
+    parser.error('Имя: 1–63 символа a-z, 0-9 и дефис внутри имени')
+home = Path.home()
+config = {}
+for line in (home/'.config/frp/config.env').read_text().splitlines():
+    key, _, value = line.partition('=')
+    if key in ('FRP_DOMAIN', 'FRP_SERVER_ADDR', 'FRP_SERVER_PORT'):
+        config[key] = value
+url = f"https://{a.name}.{config['FRP_DOMAIN']}"
+if a.target.isdecimal():
+    a.port = int(a.target)
+    if not 1 <= a.port <= 65535:
+        parser.error('Порт должен быть от 1 до 65535')
+    try:
+        socket.create_connection(('127.0.0.1', a.port), timeout=3).close()
+    except OSError as e:
+        sys.exit(f'Порт {a.port} недоступен: {e}')
+    scope = f'весь порт {a.port}'
+else:
+    sys.dont_write_bytecode = True
+    import share_url, http.client
+    try:
+        a.port = share_url.start(a.target, url)
+    except (ValueError, OSError, http.client.HTTPException) as e:
+        parser.error(f'Не удалось открыть отдельный бриф: {e}')
+    scope = 'один бриф Plannotator с возможностью отправить отзыв'
+headers = '# public'
+if a.private:
+    password = getpass.getpass('Пароль для share (Enter — прежний общий): ')
+    if not password:
+        password = (home/'.config/frp/visitor-password').read_text().rstrip('\n')
+    if not password.strip() or not password.isprintable():
+        parser.error('Нужен непустой пароль без управляющих символов')
+    headers = ('httpUser = "share"\nhttpPassword = ' + json.dumps(password, ensure_ascii=False)
+               + '\nrequestHeaders.set.Authorization = ""')
+access = 'с паролем, логин share' if a.private else 'БЕЗ ПАРОЛЯ'
+print(f'Публикую {scope} — {access}. Ctrl+C — остановить.', flush=True)
+proc = subprocess.Popen([home/'.local/bin/frpc', '-c', home/'.config/frp/client.toml'],
+    env=dict(os.environ, **config, FRP_NAME=a.name, FRP_PORT=str(a.port), FRP_ACCESS=headers),
+    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+ready = False
+try:
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    for line in proc.stdout:
+        if 'start proxy success' in line and not ready:
+            ready = True
+            print(url, flush=True)
+            if subprocess.run(['/usr/bin/pbcopy'], input=url, text=True).returncode == 0:
+                print('Ссылка скопирована.', flush=True)
+            else:
+                print('Не удалось скопировать ссылку', file=sys.stderr)
+        elif 'start error' in line or 'start proxy error' in line:
+            sys.exit(line.strip())
+        elif '[E]' in line or '[W]' in line:
+            print(line.strip(), file=sys.stderr)
+    sys.exit(proc.wait() or (0 if ready else 1))
+except KeyboardInterrupt:
+    pass
+finally:
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()

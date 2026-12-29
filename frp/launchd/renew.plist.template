@@ -1,0 +1,6 @@
+<plist version="1.0"><dict>
+<key>Label</key><string>@LABEL@</string>
+<key>ProgramArguments</key><array><string>@HOME@/.config/frp/renew</string></array>
+<key>StartCalendarInterval</key><dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>15</integer></dict>
+<key>StandardErrorPath</key><string>@HOME@/.config/frp/renew.log</string>
+</dict></plist>

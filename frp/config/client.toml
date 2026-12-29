@@ -1,0 +1,12 @@
+serverAddr = "{{ .Envs.FRP_SERVER_ADDR }}"
+serverPort = {{ .Envs.FRP_SERVER_PORT }}
+transport.tls.enable = true
+auth.tokenSource.type = "file"
+auth.tokenSource.file.path = "{{ .Envs.HOME }}/.config/frp/token"
+[[proxies]]
+name = "{{ .Envs.FRP_NAME }}"
+type = "http"
+localIP = "127.0.0.1"
+localPort = {{ .Envs.FRP_PORT }}
+customDomains = ["{{ .Envs.FRP_NAME }}.{{ .Envs.FRP_DOMAIN }}"]
+{{ if .Envs.FRP_ACCESS }}{{ .Envs.FRP_ACCESS }}{{ else }}MISSING_ACCESS_MODE{{ end }}
