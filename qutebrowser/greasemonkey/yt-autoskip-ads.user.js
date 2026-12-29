@@ -48,6 +48,8 @@
 // @updateURL https://update.greasyfork.org/scripts/498197/Auto%20Skip%20YouTube%20Ads.meta.js
 // ==/UserScript==
 
+let lastSkipAt = 0;
+
 function skipAd() {
   if (checkIsYouTubeShorts()) return;
 
@@ -65,99 +67,53 @@ function skipAd() {
   if (adShowing === null && pieCountdown === null && surveyQuestions === null)
     return;
 
-  const moviePlayerEl = document.querySelector("#movie_player");
-  let playerEl;
-  let player;
-
-  if (isYouTubeMobile || isYouTubeMusic) {
-    playerEl = moviePlayerEl;
-    player = playerEl;
-  } else {
-    playerEl = document.querySelector("#ytd-player");
-    player = playerEl && playerEl.getPlayer();
-  }
-
-  if (playerEl === null || player === null) {
-    console.log({
-      message: "Player not found",
-      timeStamp: getCurrentTimeString(),
-    });
+  const skipButton = document.querySelector(
+    ".ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern",
+  );
+  if (
+    skipButton !== null &&
+    !skipButton.disabled &&
+    skipButton.getAttribute("aria-disabled") !== "true" &&
+    skipButton.getClientRects().length > 0
+  ) {
+    skipButton.click();
     return;
   }
 
-  // ad.classList.remove('ad-showing')
+  const adVideo = document.querySelector(
+    "#ytd-player video.html5-main-video, #movie_player video.html5-main-video, #song-video video.html5-main-video",
+  );
 
-  let adVideo = null;
-
-  if (pieCountdown === null && surveyQuestions === null) {
-    adVideo = document.querySelector(
-      "#ytd-player video.html5-main-video, #song-video video.html5-main-video",
-    );
-
-    console.table({
-      message: "Ad video",
-      video: adVideo !== null,
-      src: adVideo?.src,
-      paused: adVideo?.paused,
-      currentTime: adVideo?.currentTime,
-      duration: adVideo?.duration,
-      timeStamp: getCurrentTimeString(),
-    });
-
-    if (adVideo !== null) {
-      adVideo.muted = true;
-    }
-    if (
-      adVideo === null ||
-      !adVideo.src ||
-      adVideo.paused ||
-      isNaN(adVideo.duration)
-    ) {
-      return;
-    }
-
-    console.log({
-      message: "Ad video has finished loading",
-      timeStamp: getCurrentTimeString(),
-    });
+  if (
+    adVideo === null ||
+    !adVideo.src ||
+    adVideo.paused ||
+    !Number.isFinite(adVideo.duration)
+  ) {
+    return;
   }
 
-  if (isYouTubeMusic && adVideo !== null) {
-    adVideo.currentTime = adVideo.duration;
+  const now = Date.now();
+  if (now - lastSkipAt < 1000) return;
 
-    console.table({
-      message: "Ad skipped",
-      timeStamp: getCurrentTimeString(),
-      adShowing: adShowing !== null,
-      pieCountdown: pieCountdown !== null,
-      surveyQuestions: surveyQuestions !== null,
-    });
-  } else {
-    const videoData = player.getVideoData();
-    const videoId = videoData.video_id;
-    const start = Math.floor(player.getCurrentTime());
+  lastSkipAt = now;
+  const wasMuted = adVideo.muted;
+  adVideo.muted = true;
+  adVideo.currentTime = adVideo.duration;
 
-    if (moviePlayerEl !== null && moviePlayerEl.isSubtitlesOn()) {
-      window.setTimeout(moviePlayerEl.toggleSubtitlesOn, 1000);
-    }
-
-    if ("loadVideoWithPlayerVars" in playerEl) {
-      playerEl.loadVideoWithPlayerVars({ videoId, start });
-    } else {
-      playerEl.loadVideoByPlayerVars({ videoId, start });
-    }
-
-    console.table({
-      message: "Ad skipped",
-      videoId,
-      start,
-      title: videoData.title,
-      timeStamp: getCurrentTimeString(),
-      adShowing: adShowing !== null,
-      pieCountdown: pieCountdown !== null,
-      surveyQuestions: surveyQuestions !== null,
-    });
+  if (!wasMuted) {
+    window.setTimeout(() => {
+      if (document.querySelector(".ad-showing") === null) {
+        adVideo.muted = false;
+      }
+    }, 1000);
   }
+
+  console.log({
+    message: "Ad skipped",
+    duration: adVideo.duration,
+    timeStamp: getCurrentTimeString(),
+  });
 }
 
 function checkIsYouTubeShorts() {
