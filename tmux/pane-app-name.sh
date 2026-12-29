@@ -131,8 +131,8 @@ final_app=$(apply_mappings "$resolved_app")
 final_path="$path_base"
 
 # 4. Output final string
-if [[ "$final_app" == "$final_path" ]]; then
-    printf '%s\n' "$final_app"
+if [[ -z "$final_app" || "$final_app" == "$final_path" ]]; then
+    printf '%s\n' "$final_path"
 else
     printf '%s %s\n' "$final_app" "$final_path"
 fi
