@@ -21,14 +21,14 @@ pages:
             # Optionally hide the location from being displayed in the widget
             hide-location: true
 
-          - type: rss
-            limit: 10
-            collapse-after: 3
-            cache: 12h
-            feeds:
-              - url: https://selfh.st/rss/
-                title: selfh.st
-                limit: 4
+          # - type: rss
+          #   limit: 10
+          #   collapse-after: 3
+          #   cache: 12h
+          #   feeds:
+          #     - url: https://selfh.st/rss/
+          #       title: selfh.st
+          #       limit: 4
 
       - size: full
         widgets:
@@ -170,14 +170,30 @@ pages:
                   align-items: center;
                   gap: 4px;
                 }
+
+                .device-list {
+                  display: flex;
+                  flex-direction: column;
+                  gap: 1rem;
+                }
+
+                .device-item { order: 99; }
+                .device-pmx { order: 1; }
+                .device-xr { order: 2; }
+                .device-xorek { order: 3; }
+                .device-kindle { order: 4; }
+                .device-desktop { order: 5; }
               </style>
-              <ul class="list list-gap-10">
+              <ul class="list device-list">
                 {{ range .JSON.Array "devices" }}
-                <li>
+                {{ $rawName := .String "name" }}
+                {{ if not $rawName }}{{ $rawName = .String "hostname" }}{{ end }}
+                {{ $deviceName := findMatch "^([^.]+)" $rawName }}
+                <li class="device-item{{ if eq $deviceName "pmx" }} device-pmx{{ else if eq $deviceName "xr" }} device-xr{{ else if eq $deviceName "xorek" }} device-xorek{{ else if eq $deviceName "kindle-kt6" }} device-kindle{{ else if eq $deviceName "DESKTOP-OATA49T" }} device-desktop{{ end }}">
                   <div class="flex items-center gap-10">
                     <div class="device-name-container grow">
                       <span class="size-h4 block text-truncate color-primary">
-                        {{ if (.String "name") }}{{ findMatch "^([^.]+)" (.String "name") }}{{ else }}{{ .String "hostname" }}{{ end }}
+                        {{ $deviceName }}
                       </span>
                       <div class="indicators-container">
                         {{ if (.Bool "updateAvailable") }}
@@ -288,7 +304,7 @@ pages:
   #       widgets:
   #         # Add widgets here
   #
-  - name: Urban Prime
+  - name: UrbanPrime
     slug: urban-prime
     columns:
       - size: full
@@ -302,7 +318,8 @@ pages:
             commits-limit: 25
             css-class: repo-large
 
-  - name: Repos
+  - name: PayloadCMS
+    slug: repos
     columns:
       - size: full
         widgets:
