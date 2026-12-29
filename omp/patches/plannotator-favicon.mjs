@@ -10,13 +10,13 @@ export const FAVICON_SOURCE_HASHES = {
   "packages/server/index.ts":
     "5c0001bad8e7ede33f7ab3b393b17184e58b00a84088956027d8854955f5b308",
   "packages/server/review.ts":
-    "c8b39ff28dd9a0e46a0c1643337aef86256bc6bd9df315cbcbc8a92f0aa079bd",
+    "6d72e797208d0df5c9a805bd02938c432fb5980cbffe528f75368b3fded19562",
   "packages/server/annotate.ts":
     "073e72c6ea29c75862542f2e51650c9e8cde487fba4fa196151332f1cbdc2c70",
   "packages/server/goal-setup.ts":
     "7f7434518750a7674df49528bb384c930850802212844cda4121ded1a2afe306",
   "packages/server/inbox.ts":
-    "65cd792fefc04263d18edd1fa4a2b791fe5572aa499f14fa2c8cc85c660c5ebd",
+    "780fed41c7cc6cee6e3ce9fc9815f6b344de0b457b68eef058fecbb713bbd846",
   "packages/server/inbox-app-icons.ts":
     "29014894223907d28160356ff5060dc453b7729c86cb22e744ce8ea489d3e920",
   "packages/ui/config/settings.ts":
@@ -26,11 +26,11 @@ export const FAVICON_SOURCE_HASHES = {
   "packages/ui/components/ThemeTab.tsx":
     "2d4695e3cc05a0ae042b7263a147ead98cde3224d501128ca0babfa388fb355f",
   "packages/inbox/api.ts":
-    "1f21b6736364b674a2883f0812c746a81f98a461f8ab4f987ac00d9da03c5c51",
+    "29c2e5cf560c8ba0fdd5a5ef074e190f5cbe7ad613c7b46549d11e99cf11a2f0",
   "packages/inbox/App.tsx":
-    "72cf0daaef69ea960f1666067de3833a0be9b72f9909a4e34a59872656fb4b98",
+    "c1b83a4be9fa7e6942fef114ed7c9f8f5dda5621f3774050b0443627e112db09",
   "packages/inbox/tabCount.ts":
-    "7ca3f594871cb662b6836bdcaf77bd6d8edfdf3a7dc13cc1239cab13cfb0e45c",
+    "44b3121b93811d691f6dd31bdc9e74fc100bbb85ba085465b3a5efa73a223e5c",
   "packages/inbox/components/AppearanceSettings.tsx":
     "df2cb307b37494e8b4c3943365d12f38d74d056fa34c6d61f89985363708d603",
 };
