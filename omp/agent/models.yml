@@ -13,48 +13,6 @@ providers:
       supportsUsageInStreaming: true
       supportsToolChoice: true
     models:
-      - id: cx/gpt-5.6-luna
-        name: "5.6 Luna"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-luna-low
-        name: "5.6 Luna Low"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-luna-medium
-        name: "5.6 Luna Medium"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-luna-high
-        name: "5.6 Luna High"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-luna-xhigh
-        name: "5.6 Luna Xhigh"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-luna-max
-        name: "5.6 Luna Max"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
       - id: cx/gpt-6-luna
         name: "6 Luna"
         reasoning: true
@@ -133,55 +91,6 @@ providers:
         contextWindow: 872000
         maxTokens: 128000
 
-      - id: cx/gpt-5.6-sol
-        name: "5.6 Sol"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-sol-low
-        name: "5.6 Sol Low"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-sol-medium
-        name: "5.6 Sol Medium"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-sol-high
-        name: "5.6 Sol High"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-sol-xhigh
-        name: "5.6 Sol Xhigh"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-sol-max
-        name: "5.6 Sol Max"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
-      - id: cx/gpt-5.6-sol-ultra
-        name: "5.6 Sol Ultra"
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 872000
-        maxTokens: 128000
       - id: cx/gpt-6-astra
         name: Astra
         reasoning: true
@@ -249,15 +158,6 @@ providers:
         supportsTools: true
         contextWindow: 1000000
         maxTokens: 262144
-        headers:
-          x-opencode-session: omp-omniroute
-      - id: opencode-go/deepseek-v4-flash-vision-exp
-        name: V4 Flash Vision
-        reasoning: true
-        input: [text, image]
-        supportsTools: true
-        contextWindow: 1000000
-        maxTokens: 384000
         headers:
           x-opencode-session: omp-omniroute
       - id: opencode-go/glm-5.3-flash
@@ -335,13 +235,6 @@ providers:
         name: V4 Flash
         reasoning: true
         input: [text]
-        supportsTools: true
-        contextWindow: 1000000
-        maxTokens: 384000
-      - id: opencode-go/deepseek-v4-flash-vision-exp
-        name: V4 Flash Vision
-        reasoning: true
-        input: [text, image]
         supportsTools: true
         contextWindow: 1000000
         maxTokens: 384000
