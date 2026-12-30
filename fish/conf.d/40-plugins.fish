@@ -28,7 +28,19 @@ set -gx FZF_DEFAULT_OPTS \
 # Atuin
 if status --is-interactive; and type -q atuin
     set -gx ATUIN_NOBIND true
-    atuin init fish | source
+    # Atuin 18.29/18.30 leaves defunct `atuin` children in fish; double-fork via sh (upstream PR #5064).
+    function __atuin_init_patched
+        set -l init (atuin init fish | string collect)
+        set init (string replace -a \
+            '        atuin history end --hook --exit $s -- $ATUIN_HISTORY_ID &>/dev/null &
+        disown' \
+            '        command sh -c \'"$@" </dev/null >/dev/null 2>&1 &\' sh atuin history end --hook --exit $s -- $ATUIN_HISTORY_ID' $init | string collect)
+        string replace -a \
+            'ATUIN_SHELL=fish atuin __internal prepare-search-index &>/dev/null &
+disown 2>/dev/null' \
+            'ATUIN_SHELL=fish command sh -c \'"$@" </dev/null >/dev/null 2>&1 &\' sh atuin __internal prepare-search-index' $init
+    end
+    __atuin_init_patched | source
     # Keep Homebrew's atuin ahead of ~/.atuin/bin/env.fish to avoid path drift.
 end
 

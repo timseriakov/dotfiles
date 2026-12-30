@@ -1,7 +1,7 @@
 function fish_user_key_bindings
     fish_vi_key_bindings
     function _dotfiles_atuin_search
-        functions -q _atuin_search; or atuin init fish | source
+        functions -q _atuin_search; or __atuin_init_patched | source
         _atuin_search
     end
 
