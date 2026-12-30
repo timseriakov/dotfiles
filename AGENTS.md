@@ -82,13 +82,17 @@ Working contract agents must preserve:
 - `.tmux.conf` must keep Kitty passthrough enabled and advertise Kitty features:
 
 ```tmux
-set -g allow-passthrough on
+set -g allow-passthrough all
 set -ga update-environment TERM
 set -ga update-environment TERM_PROGRAM
 set -g terminal-features 'xterm-kitty:passthrough:clipboard:ccolour:cstyle:focus:title:RGB'
 set -g default-terminal "xterm-kitty"
 set -ga terminal-overrides ",xterm-kitty:Tc"
 ```
+
+`allow-passthrough all` is deliberate (not `on`): `on` makes tmux drop DCS
+passthrough from hidden panes/windows, losing OMP/Yazi/Che image uploads that
+happen while their window is not current.
 
 If image previews work in Kitty outside tmux but fall back to Chafa inside tmux, check `yazi --debug` inside tmux. The broken signature is:
 
