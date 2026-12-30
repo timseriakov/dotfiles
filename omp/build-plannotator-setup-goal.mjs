@@ -33,6 +33,8 @@ export const SOURCE_COMMIT = "93b5069b9bb8d77d2eaa673baf4a5dc3c8a5f5ea";
 export const ARCHIVE_SHA256 =
   "5b4a7c318ff449d5a91fdeaa7c53b3511d666e2530a46bfd881836e502b32169";
 export const SOURCE_HASHES = {
+  "packages/ui/components/inbox-thread/icons.tsx":
+    "83d287296a2c26cb2c1af9676077701e4b730053f2c8b2c09a4be44ee6fd7f87",
   "apps/hook/server/index.ts":
     "e3c07543f0261a54501d4bb89a578782e59df0bab7a8fe0bad62bdc229766384",
   "packages/server/goal-setup.ts":
@@ -175,6 +177,8 @@ async function prepare() {
     execFileSync("tar", ["-xOf", archive, `plannotator-${VERSION}/${name}`], {
       encoding: "utf8",
     });
+  const marksPath = "packages/ui/components/inbox-thread/icons.tsx";
+  const marks = original(marksPath);
   const pristineCli = original("apps/hook/server/index.ts");
   const pristineGoal = original("packages/server/goal-setup.ts");
   const pristineSidebar = original("packages/inbox/components/Sidebar.tsx");
@@ -182,6 +186,7 @@ async function prepare() {
   const pristineUseInboxAsk = original("packages/inbox/ask/useInboxAsk.tsx");
   const pristineInboxUpdates = original("packages/server/inbox-updates.ts");
   for (const [name, current] of Object.entries({
+    [marksPath]: marks,
     "packages/inbox/ask/sideButton.tsx": pristineSideButton,
     "packages/inbox/ask/useInboxAsk.tsx": pristineUseInboxAsk,
     "packages/server/inbox-updates.ts": pristineInboxUpdates,
@@ -211,7 +216,19 @@ async function prepare() {
       new URL(`./patches/plannotator-favicon/${name}`, import.meta.url),
       "utf8",
     );
+  // Pi and Oh My Pi share the OMP mark.
+  const ompMarks = marks
+    .replace(" PiIcon,", "")
+    .replace("      return <PiIcon />;\n", "");
+  if (!ompMarks.includes("case 'pi':\n    case 'oh-my-pi':"))
+    throw new Error("Pi mark patch did not apply");
   const writes = [
+    {
+      rel: marksPath,
+      file: path.join(sourceRoot, marksPath),
+      allowed: [marks, ompMarks],
+      after: ompMarks,
+    },
     {
       rel: "apps/hook/server/index.ts",
       file: cliPath,
