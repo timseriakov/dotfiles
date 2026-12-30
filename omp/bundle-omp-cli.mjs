@@ -52,11 +52,11 @@ function collectEntries() {
   const bindings = new Set();
   const add = (key, binding, specifier) => {
     if (keys.has(key)) return;
-    if (bindings.has(binding))
-      throw new Error(`Duplicate legacy binding: ${binding}`);
+    let unique = binding;
+    for (let n = 2; bindings.has(unique); n++) unique = `${binding}${n}`;
     keys.add(key);
-    bindings.add(binding);
-    entries.push({ key, binding, specifier });
+    bindings.add(unique);
+    entries.push({ key, binding: unique, specifier });
   };
   const bindingFor = (identifier, subpath) =>
     `bundled${identifier}${subpath

@@ -4,7 +4,7 @@ export const FAVICON_SOURCE_HASHES = {
   "packages/core/favicon.ts":
     "e758a4487e375b10311d372a8df9d433e26ed6138bf5186d7e2129b81909520c",
   "packages/shared/config.ts":
-    "fc2656dad99a24c4e5f69d248fae7de81aa53f13a35ff0b12ac1e42c5317792f",
+    "30488082a21d29b4297b4174361e40aa5a27e72b3f9203c2f02be24f22f89b30",
   "packages/server/shared-handlers.ts":
     "9f4ca64ebe23e07c59c4e1b9558f0d7f802147b8320d8962874b4879fbeee762",
   "packages/server/index.ts":
@@ -16,7 +16,7 @@ export const FAVICON_SOURCE_HASHES = {
   "packages/server/goal-setup.ts":
     "7f7434518750a7674df49528bb384c930850802212844cda4121ded1a2afe306",
   "packages/server/inbox.ts":
-    "780fed41c7cc6cee6e3ce9fc9815f6b344de0b457b68eef058fecbb713bbd846",
+    "9a2d27d222418916cf78c2cfd58c4d43353902bc78057f074ae04bc5b42a6eb1",
   "packages/server/inbox-app-icons.ts":
     "29014894223907d28160356ff5060dc453b7729c86cb22e744ce8ea489d3e920",
   "packages/ui/config/settings.ts":
@@ -26,9 +26,9 @@ export const FAVICON_SOURCE_HASHES = {
   "packages/ui/components/ThemeTab.tsx":
     "2d4695e3cc05a0ae042b7263a147ead98cde3224d501128ca0babfa388fb355f",
   "packages/inbox/api.ts":
-    "29c2e5cf560c8ba0fdd5a5ef074e190f5cbe7ad613c7b46549d11e99cf11a2f0",
+    "91f4332265be550363c9423b160351116e58b6bab04a917a696ad0c074d5e285",
   "packages/inbox/App.tsx":
-    "c1b83a4be9fa7e6942fef114ed7c9f8f5dda5621f3774050b0443627e112db09",
+    "99b9d46b9f830164d4aec0a93f9c599fb8d94cc84370539d0f067820749f1877",
   "packages/inbox/tabCount.ts":
     "44b3121b93811d691f6dd31bdc9e74fc100bbb85ba085465b3a5efa73a223e5c",
   "packages/inbox/components/AppearanceSettings.tsx":

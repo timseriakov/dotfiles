@@ -192,6 +192,24 @@ export function createInstalledAiPlannotatorPatches(ctx) {
 	if (model.provider === "omniroute") return model.id === "cx/gpt-6-luna" ? "openai" : undefined;
 	const provider = model.provider;
 	if (provider === "openrouter") {`;
+    // 19.9.0 reads model identity for the openrouter/stencil lanes.
+    const current1990 = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
+	if (model.api === "devin-agent") {
+		return model.priorityLane !== undefined || model.serviceTiers?.includes("priority") === true
+			? "devin"
+			: undefined;
+	}
+	const provider = model.provider;
+	if (provider === "openrouter" || provider === "stencil") {`;
+    const patched1990 = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
+	if (model.api === "devin-agent") {
+		return model.priorityLane !== undefined || model.serviceTiers?.includes("priority") === true
+			? "devin"
+			: undefined;
+	}
+	if (model.provider === "omniroute") return model.id === "cx/gpt-6-luna" ? "openai" : undefined;
+	const provider = model.provider;
+	if (provider === "openrouter" || provider === "stencil") {`;
     // 19.3.0 added an early devin-agent lane before the provider switch.
     const current1930 = `export function serviceTierFamily(model: ServiceTierModel): ServiceTierFamily | undefined {
 	if (model.api === "devin-agent") return model.priorityLane ? "devin" : undefined;
@@ -221,6 +239,15 @@ export function createInstalledAiPlannotatorPatches(ctx) {
 	if (model.provider === "omniroute") return model.id === "cx/gpt-6-luna" ? "openai" : undefined;
 	const provider = model.provider;
 	if (provider === "openrouter") {`;
+    if (content.includes(patched1990)) return content;
+    if (content.includes(current1990)) {
+      return replaceAny(
+        content,
+        [current1990],
+        patched1990,
+        "pi-ai Luna-only service tier family",
+      ).content;
+    }
     if (content.includes(patched19812)) return content;
     if (content.includes(current19812)) {
       return replaceAny(
