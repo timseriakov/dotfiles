@@ -110,5 +110,13 @@
     "action": {
       "shell": "/Users/tim/dev/dotfiles/tmux/popup-shell.sh ephemeral '#{window_id}' '#{pane_current_path}'"
     }
+  },
+  {
+    "icon": "󰖟",
+    "title": "Toggle Default Browser",
+    "category": "System",
+    "action": {
+      "shell": "out=$(fish -c toggle-default-browser 2>&1); tmux display-message \"$out\""
+    }
   }
 ]
