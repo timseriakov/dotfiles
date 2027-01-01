@@ -575,7 +575,24 @@
       "sounds_like": ["эсэсаш"],
       "term": "ssh"
     },
-    "AGENTS.MD"
+    "AGENTS.MD",
+    {
+      "sounds_like": ["гермес"],
+      "term": "Hermes"
+    },
+    "OpenRouter",
+    "Open WebUI",
+    "Plannotator",
+    "Oh My Pi",
+    "EasyPanel",
+    "Tailscale",
+    "Urban Prime",
+    "SearXNG",
+    "n8n",
+    "Vercel",
+    "Qwen3-ASR",
+    "Nemotron",
+    "Faster-Whisper"
   ],
   "vocabulary_boost": "normal"
 }
