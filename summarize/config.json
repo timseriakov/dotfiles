@@ -2,7 +2,7 @@
   "model": "fast",
   "models": {
     "fast": {
-      "id": "openai/opencode-go/deepseek-v4.1-flash"
+      "id": "openai/deepseek-v4.1-flash-pool"
     },
     "quality": {
       "id": "openai/cx/gpt-6-luna-max"

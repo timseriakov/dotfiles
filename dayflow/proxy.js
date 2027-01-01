@@ -148,11 +148,16 @@ const server = Bun.serve({
       body.stream = false;
       let repairTranscription = false;
 
+      // Stale opencode-go id shares an exhausted quota; the router pool is live.
+      if (body.model === "opencode-go/deepseek-v4.1-flash") {
+        body.model = "deepseek-v4.1-flash-pool";
+      }
+
       // DeepSeek 4.1 Flash reasons by default and can spend the whole reply
       // budget on reasoning_content, leaving Dayflow with empty content.
       if (
         typeof body.model === "string" &&
-        body.model.startsWith("opencode-go/deepseek-v4.1-flash")
+        body.model === "deepseek-v4.1-flash-pool"
       ) {
         body.thinking = { type: "disabled" };
 
@@ -205,7 +210,8 @@ const server = Bun.serve({
       if (authorization) headers.authorization = authorization;
       if (
         typeof body.model === "string" &&
-        body.model.startsWith("opencode-go/")
+        (body.model.startsWith("opencode-go/") ||
+          body.model === "deepseek-v4.1-flash-pool")
       ) {
         headers["x-opencode-session"] = OPENCODE_SESSION;
       }

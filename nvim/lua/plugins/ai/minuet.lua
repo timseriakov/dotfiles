@@ -13,7 +13,7 @@ return {
             end_point = 'https://router.hwqtpa.easypanel.host/v1/chat/completions',
             api_key = 'OMNIROUTE_PI_API_KEY',
             -- Самая дешёвая и быстрая модель роутера; reasoning отключаем явно
-            model = 'opencode-go/deepseek-v4.1-flash',
+            model = 'deepseek-v4.1-flash-pool',
             stream = true,
             optional = { max_tokens = 256, reasoning_effort = 'none' },
           },
