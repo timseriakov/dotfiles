@@ -78,7 +78,7 @@ abbr -a b bun
 abbr -a ba 'bun a'
 abbr -a bdd 'bun add'
 abbr -a bddd 'bun add -D'
-abbr -a bde 'bun dev' # bd is beads
+abbr -a bde 'bun dev'
 abbr -a be 'bun dev'
 abbr -a bi 'bun i'
 abbr -a bid 'bun i -D'
@@ -223,7 +223,6 @@ abbr -a sshh ggh
 abbr -a vtop 'vtop --theme nord'
 
 # Development and local tools
-abbr -a beads /Users/tim/.local/bin/bd
 abbr -a ccrd concord
 abbr -a dbh default-browser-helium
 abbr -a dbq default-browser-qutebrowser
