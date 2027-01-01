@@ -46,6 +46,8 @@ export function runPatchRoutes(ctx) {
     ],
     ["ui/overlays/pickers/rewind-selector.tsx", patches.patchRewindTmuxFork],
     ["ui/styles/pickers/rewind.ts", patches.patchRewindTmuxTermHint],
+    ["web/search/provider.ts", patches.patchSerperProvider],
+    ["web/search/provider-types.ts", patches.patchSerperProviderTypes],
     ["session/agent-session.ts", patches.patchSessionForkFile],
     ["predict/client.ts", patches.patchPredictClientSuffix],
     [
@@ -251,5 +253,43 @@ export function runPatchRoutes(ctx) {
   ];
   for (const [target, label, patch] of pluginRoutes)
     patchAbsoluteFile(target, label, patch);
+
+  const piCatalogRoot = path.join(
+    home,
+    ".bun/install/global/node_modules/@oh-my-pi/pi-catalog/src",
+  );
+  patchAbsoluteFile(
+    path.join(piCatalogRoot, "compat/rules.json"),
+    "pi-catalog/compat/rules.json (Serper web model)",
+    patches.patchSerperRulesJson,
+  );
+  patchAbsoluteFile(
+    path.join(piCatalogRoot, "compat/rules/providers/web.kdl"),
+    "pi-catalog/compat/rules/providers/web.kdl (Serper web model)",
+    patches.patchSerperWebKdl,
+  );
+  patchAbsoluteFile(
+    path.join(piCatalogRoot, "models.json"),
+    "pi-catalog/models.json (Serper web runtime model)",
+    patches.patchSerperModelsJson,
+  );
+
+  const serperAdapter = readFileSync(
+    new URL("./serper.ts", import.meta.url),
+    "utf8",
+  );
+  if (!serperAdapter.includes("export class SerperProvider")) {
+    throw new Error(
+      "Serper adapter patches/serper.ts is missing its SerperProvider export.",
+    );
+  }
+  write(
+    path.join(
+      home,
+      ".bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src/web/search/providers/serper.ts",
+    ),
+    serperAdapter,
+  );
+
   rebuildBundledCli();
 }

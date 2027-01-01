@@ -8,7 +8,11 @@
 
 ## Web search providers
 
-Never pass `auto` or status labels such as `parallel-env/parallel`; they are not accepted provider arguments. Start with `provider: "parallel"`. If the call errors, times out, is rate-limited, or returns no useful results, retry the same query with `serper`, then `tavily`, then `exa`, stopping at the first useful result. For important claims requiring corroboration, search with at least two of these providers independently.
+Choose `web_search` provider by task, not a fixed sequence. `exa` is the default for code and API questions; `parallel` for broader research; `serper` for Belarus/Minsk local services and exact local lookups; `keenable` for programming docs and releases (use English technical terms); `searxng` over Tailscale for bulk searches and as a local reserve; `tavily` last of the six, for general summaries. Switch provider when results are missing, stale or irrelevant, not by fanning the same query out to every provider. Never send secrets or private context to search engines.
+
+For a known official URL, read it directly. Otherwise check the actual page, date and relevance, not just its domain. Stop after one authoritative answer for a simple question. For high-stakes or disputed facts cross-check independent sources. Never pass `auto`, status labels or providers absent from the tool schema.
+
+If the tool lacks provider selection, use Fish: `omp search --model web/exa --compact -l 5 "query"` or `omp search --model web/serper --compact -l 5 "query"` (also `web/parallel`, `web/keenable`, `web/searxng`, `web/tavily`). Use a fresh `fish -lc` if the current shell predates credential changes. Skip unavailable providers; do not substitute a public SearXNG instance.
 
 ## Desktop and browser routing
 

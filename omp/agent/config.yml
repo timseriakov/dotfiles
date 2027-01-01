@@ -1,5 +1,6 @@
 providers:
   autoThinkingMaxEffort: max
+  webSearchProviderChoice: true
 mcp:
   enableProjectConfig: true
 skills:
@@ -91,7 +92,7 @@ modelRoles:
   advisor: omniroute/deepseek-v4.1-flash-pool:low
   commit: omniroute/deepseek-v4.1-flash-pool:max
   default: omniroute/cx/gpt-6.1-terra:medium
-  web: web/parallel
+  web: web/exa
   memory: omniroute/deepseek-v4.1-flash-pool
   slow: omniroute/cx/gpt-6.3-astra:low
 task:
@@ -203,20 +204,22 @@ composer:
 retry:
   fallbackChains:
     web:
+      - web/parallel
+      - web/serper
+      - web/keenable
+      - web/searxng
+      - web/tavily
       - web/perplexity
       - google/gemini-2.5-flash
       - anthropic/claude-haiku-4-5
       - xai/grok-4.5
       - web/zai
-      - web/exa
       - web/tinyfish
       - web/jina
       - web/kagi
-      - web/tavily
       - web/firecrawl
       - web/brave
       - web/synthetic
-      - web/searxng
       - web/startpage
       - web/duckduckgo
       - web/ecosia
@@ -225,7 +228,7 @@ retry:
       - web/public
       - xai-oauth/grok-4.5
       - web/ollama
-    default: []
+  default: []
 spelling:
   autocomplete: smollm
 update:
@@ -244,7 +247,7 @@ modelPresets:
       advisor: omniroute/deepseek-v4.1-flash-pool:low
       commit: omniroute/deepseek-v4.1-flash-pool:max
       default: omniroute/cx/gpt-6.1-terra:medium
-      web: web/parallel
+      web: web/exa
       memory: omniroute/deepseek-v4.1-flash-pool
       slow: omniroute/cx/gpt-6.3-astra:low
     defaultThinkingLevel: auto
@@ -259,7 +262,7 @@ modelPresets:
       advisor: omniroute/deepseek-v4.1-flash-pool:low
       commit: omniroute/deepseek-v4.1-flash-pool:max
       default: omniroute/cx/gpt-6.1-terra:medium
-      web: web/parallel
+      web: web/exa
       memory: omniroute/deepseek-v4.1-flash-pool
       slow: omniroute/cx/gpt-6.2-sol:low
     defaultThinkingLevel: auto

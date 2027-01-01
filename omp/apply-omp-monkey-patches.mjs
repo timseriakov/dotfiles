@@ -66,6 +66,7 @@ import {
   patchPlannotatorReviewTailnet,
 } from "./patches/plannotator.mjs";
 import { patchBrowserRelayOnly } from "./patches/browser-policy.mjs";
+import { createSerperPatches } from "./patches/serper.mjs";
 import { patchSttAudioDuck } from "./patches/stt-audio-duck.mjs";
 import { runPatchRoutes } from "./patches/routes.mjs";
 
@@ -452,6 +453,7 @@ const patches = {
   patchBrowserRelayOnly,
   patchSttAudioDuck,
   ...createGitTuiPatches(patchHelpers),
+  ...createSerperPatches(patchHelpers),
   ...createRewindTmuxForkPatches(patchHelpers),
 };
 function disablePlannotatorAutoUpdate() {
